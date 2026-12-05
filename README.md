@@ -291,3 +291,5 @@ CI does not deploy the application.
 GitHub Actions:
 https://github.com/baizakovamadina-wq/helpdesk-statuses/actions
 
+
+Successful CI verification: https://github.com/baizakovamadina-wq/helpdesk-statuses/actions/runs/47511434943/job/145647363787
