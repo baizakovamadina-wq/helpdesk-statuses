@@ -1,6 +1,7 @@
 package com.example.helpdesk.security;
 
 import com.example.helpdesk.handler.ApiError;
+import com.example.helpdesk.filter.CorrelationFilter;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -9,7 +10,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
-import java.util.UUID;
 
 @Component
 public class SecurityErrorHandler {
@@ -29,11 +29,7 @@ public class SecurityErrorHandler {
     ) throws IOException {
 
         String correlationId =
-                request.getHeader("X-Correlation-Id");
-
-        if (correlationId == null || correlationId.isBlank()) {
-            correlationId = UUID.randomUUID().toString();
-        }
+                CorrelationFilter.correlation();
 
         response.setStatus(status);
         response.setContentType("application/json");
@@ -41,7 +37,11 @@ public class SecurityErrorHandler {
 
         objectMapper.writeValue(
                 response.getOutputStream(),
-                new ApiError(code, message, correlationId)
+                new ApiError(
+                        code,
+                        message,
+                        correlationId
+                )
         );
     }
 }

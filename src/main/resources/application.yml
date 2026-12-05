@@ -22,6 +22,7 @@ spring:
     out-of-order: false
 
 server:
+  port: ${PORT:8080}
   error:
     include-stacktrace: never
     include-message: never
@@ -45,3 +46,7 @@ management:
 info:
   app:
     name: Helpdesk Ticket System
+
+logging:
+  pattern:
+    level: "%5p correlationId=%X{correlationId:-}"

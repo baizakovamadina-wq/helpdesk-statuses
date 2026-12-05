@@ -219,3 +219,75 @@ I also created a web interface to demonstrate
 how different users have different permissions
 inside the application.
 
+## Downstream
+
+The Helpdesk Statuses application sends a notification using `POST /notifications` after a ticket successfully transitions from `OPEN` to `IN_PROGRESS`.
+
+The downstream notification is a side effect executed after the database transaction commits. It is not required for the status transition to succeed.
+
+- If the downstream request succeeds, the ticket remains `IN_PROGRESS` and the API returns HTTP 200.
+- If the downstream request times out or returns HTTP 429, 5xx, or another 4xx error, the ticket remains `IN_PROGRESS` and the API returns HTTP 200.
+- The failure is logged with the correlation ID.
+- A repeated start request for an already started ticket does not send another notification.
+- The downstream POST is attempted only once.
+- No read to retry.
+
+The downstream URL and timeout are configured through `DownstreamProperties`. The development timeout is 2 seconds.
+
+The application provides two observability signals: logs and in-process metrics. Public Actuator exposure is limited to health and info.
+
+
+## Docker
+
+Build the application image:
+
+    docker build -t helpdesk-statuses:lab6 .
+
+Run the application using the production profile:
+
+    docker run -d --name helpdesk-lab6 -p 127.0.0.1:8080:8080 -e SPRING_PROFILES_ACTIVE=prod -e CSS_DB_URL -e CSS_DB_USER -e CSS_DB_PASSWORD -e CSS_DOWNSTREAM_URL -e CSS_JWT_SECRET helpdesk-statuses:lab6
+
+Required environment variables:
+
+- CSS_DB_URL
+- CSS_DB_USER
+- CSS_DB_PASSWORD
+- CSS_DOWNSTREAM_URL
+- CSS_JWT_SECRET
+
+Configure these variables before starting the container.
+Production secrets are not stored in the Docker image.
+The application runs as a non-root user with UID 10001.
+
+## Observability
+
+- Incoming requests receive a correlation ID.
+- Correlation IDs are propagated to downstream requests.
+- Application logs include correlation IDs.
+- Micrometer records HTTP client metrics internally.
+- Public Actuator exposure is limited to health and info.
+
+| Endpoint | Expected HTTP status |
+| --- | --- |
+| /actuator/health | 200 |
+| /actuator/info | 200 |
+| /actuator/env | 404 |
+| /actuator/metrics | 404 |
+| /actuator/heapdump | 404 |
+
+## Continuous Integration
+
+GitHub Actions automatically builds and tests the
+application on push and pull requests.
+
+The CI environment uses Java 21, Maven and PostgreSQL 16.
+
+Verification command:
+
+    mvn -B -ntp verify
+
+CI does not deploy the application.
+
+GitHub Actions:
+https://github.com/baizakovamadina-wq/helpdesk-statuses/actions
+

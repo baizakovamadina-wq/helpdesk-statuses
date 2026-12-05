@@ -2,6 +2,7 @@ package com.example.helpdesk.persistence;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
+import jakarta.persistence.LockModeType;
 import org.springframework.stereotype.Repository;
 
 import java.util.UUID;
@@ -20,6 +21,16 @@ public class TicketJpa {
     public Optional<TicketEntity> findById(UUID id) {
         return Optional.ofNullable(
                 entityManager.find(TicketEntity.class, id)
+        );
+    }
+
+    public Optional<TicketEntity> findByIdForUpdate(UUID id) {
+        return Optional.ofNullable(
+                entityManager.find(
+                        TicketEntity.class,
+                        id,
+                        LockModeType.PESSIMISTIC_WRITE
+                )
         );
     }
 

@@ -2,8 +2,9 @@ package com.example.helpdesk.handler;
 
 import com.example.helpdesk.domain.DuplicateTicket;
 import com.example.helpdesk.domain.TicketNotFound;
-
-import jakarta.servlet.http.HttpServletRequest;
+import com.example.helpdesk.domain.DownstreamUnavailable;
+import com.example.helpdesk.domain.DownstreamRejected;
+import com.example.helpdesk.filter.CorrelationFilter;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -22,74 +23,51 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
-import java.util.UUID;
-
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
     private static final Logger log =
             LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
-    private String correlationId(HttpServletRequest request) {
-
-        String id = request.getHeader("X-Correlation-Id");
-
-        if (id == null || id.isBlank()) {
-            return UUID.randomUUID().toString();
-        }
-
-        return id;
-    }
-
     private ResponseEntity<ApiError> error(
             HttpStatus status,
             String code,
-            String message,
-            HttpServletRequest request
+            String message
     ) {
-
         return ResponseEntity.status(status)
                 .body(new ApiError(
                         code,
                         message,
-                        correlationId(request)
+                        CorrelationFilter.correlation()
                 ));
     }
 
     @ExceptionHandler(AuthenticationException.class)
     public ResponseEntity<ApiError> authenticationError(
-            AuthenticationException ex,
-            HttpServletRequest request
+            AuthenticationException ex
     ) {
-
         return error(
                 HttpStatus.UNAUTHORIZED,
                 "UNAUTHENTICATED",
-                "bad username or password",
-                request
+                "bad username or password"
         );
     }
 
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<ApiError> accessDenied(
-            AccessDeniedException ex,
-            HttpServletRequest request
+            AccessDeniedException ex
     ) {
-
         return error(
                 HttpStatus.FORBIDDEN,
                 "FORBIDDEN",
-                "not allowed for your role",
-                request
+                "not allowed for your role"
         );
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiError> validationError(
-            MethodArgumentNotValidException ex,
-            HttpServletRequest request
+            MethodArgumentNotValidException ex
     ) {
-
         var field = ex.getBindingResult().getFieldError();
 
         String message = field == null
@@ -99,125 +77,122 @@ public class GlobalExceptionHandler {
         return error(
                 HttpStatus.BAD_REQUEST,
                 "VALIDATION",
-                message,
-                request
+                message
         );
     }
 
     @ExceptionHandler(TicketNotFound.class)
     public ResponseEntity<ApiError> ticketNotFound(
-            TicketNotFound ex,
-            HttpServletRequest request
+            TicketNotFound ex
     ) {
-
         return error(
                 HttpStatus.NOT_FOUND,
                 "NOT_FOUND",
-                ex.getMessage(),
-                request
+                ex.getMessage()
         );
     }
 
     @ExceptionHandler(DuplicateTicket.class)
     public ResponseEntity<ApiError> duplicateTicket(
-            DuplicateTicket ex,
-            HttpServletRequest request
+            DuplicateTicket ex
     ) {
-
         return error(
                 HttpStatus.CONFLICT,
                 "DUPLICATE",
-                "Ticket with this business key already exists",
-                request
+                "Ticket with this business key already exists"
         );
     }
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<ApiError> invalidUuid(
-            MethodArgumentTypeMismatchException ex,
-            HttpServletRequest request
+            MethodArgumentTypeMismatchException ex
     ) {
-
         return error(
                 HttpStatus.BAD_REQUEST,
                 "VALIDATION",
-                "id must be a UUID",
-                request
+                "id must be a UUID"
         );
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ApiError> invalidJson(
-            HttpMessageNotReadableException ex,
-            HttpServletRequest request
+            HttpMessageNotReadableException ex
     ) {
-
         return error(
                 HttpStatus.BAD_REQUEST,
                 "VALIDATION",
-                "body must be JSON",
-                request
+                "body must be JSON"
         );
     }
 
     @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
     public ResponseEntity<ApiError> unsupportedMediaType(
-            HttpMediaTypeNotSupportedException ex,
-            HttpServletRequest request
+            HttpMediaTypeNotSupportedException ex
     ) {
-
         return error(
                 HttpStatus.UNSUPPORTED_MEDIA_TYPE,
                 "UNSUPPORTED",
-                "Unsupported content type",
-                request
+                "Unsupported content type"
         );
     }
 
     @ExceptionHandler(NoResourceFoundException.class)
     public ResponseEntity<ApiError> resourceNotFound(
-            NoResourceFoundException ex,
-            HttpServletRequest request
+            NoResourceFoundException ex
     ) {
-
         return error(
                 HttpStatus.NOT_FOUND,
                 "NOT_FOUND",
-                "Resource not found",
-                request
+                "Resource not found"
         );
     }
 
     @ExceptionHandler(IllegalStateException.class)
     public ResponseEntity<ApiError> invalidTransition(
-            IllegalStateException ex,
-            HttpServletRequest request
+            IllegalStateException ex
     ) {
-
         return error(
                 HttpStatus.CONFLICT,
                 "INVALID_TRANSITION",
-                "Ticket status transition is not allowed",
-                request
+                "Ticket status transition is not allowed"
+        );
+    }
+
+    @ExceptionHandler(DownstreamUnavailable.class)
+    public ResponseEntity<ApiError> downstreamUnavailable(
+            DownstreamUnavailable ex
+    ) {
+        return error(
+                HttpStatus.SERVICE_UNAVAILABLE,
+                "DOWNSTREAM",
+                "downstream unavailable"
+        );
+    }
+
+    @ExceptionHandler(DownstreamRejected.class)
+    public ResponseEntity<ApiError> downstreamRejected(
+            DownstreamRejected ex
+    ) {
+        return error(
+                HttpStatus.UNPROCESSABLE_ENTITY,
+                "DOWNSTREAM_REJECTED",
+                "downstream rejected the request"
         );
     }
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiError> unexpectedError(
-            Exception ex,
-            HttpServletRequest request
+            Exception ex
     ) {
+        log.error(
+                "Unexpected error. Type: {}",
+                ex.getClass().getSimpleName()
+        );
 
-        String id = correlationId(request);
-
-        log.error("Unexpected error. Correlation ID: {}", id, ex);
-
-        return ResponseEntity
-                .status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(new ApiError(
-                        "INTERNAL",
-                        "unexpected error",
-                        id
-                ));
+        return error(
+                HttpStatus.INTERNAL_SERVER_ERROR,
+                "INTERNAL",
+                "unexpected error"
+        );
     }
 }

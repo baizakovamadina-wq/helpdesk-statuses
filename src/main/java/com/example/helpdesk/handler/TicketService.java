@@ -4,16 +4,23 @@ import com.example.helpdesk.domain.DuplicateTicket;
 import com.example.helpdesk.domain.Rule;
 import com.example.helpdesk.domain.TicketStatus;
 import com.example.helpdesk.domain.TicketNotFound;
+import com.example.helpdesk.domain.TicketNotifier;
+import com.example.helpdesk.domain.DownstreamUnavailable;
+import com.example.helpdesk.domain.DownstreamRejected;
+
 import com.example.helpdesk.persistence.TicketEntity;
 import com.example.helpdesk.persistence.TicketJpa;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.slf4j.MDC;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.util.UUID;
 
@@ -25,10 +32,16 @@ public class TicketService {
 
     private final Rule rule;
     private final TicketJpa tickets;
+    private final TicketNotifier notifier;
 
-    public TicketService(Rule rule, TicketJpa tickets) {
+    public TicketService(
+            Rule rule,
+            TicketJpa tickets,
+            TicketNotifier notifier
+    ) {
         this.rule = rule;
         this.tickets = tickets;
+        this.notifier = notifier;
     }
 
     public TicketStatus move(
@@ -63,23 +76,23 @@ public class TicketService {
         TicketEntity ticket = tickets.findById(id)
                 .orElseThrow(() -> new TicketNotFound(id));
 
-        return new TicketResponse(
-                ticket.getId(),
-                ticket.getBusinessKey(),
-                ticket.getStatus(),
-                ticket.getTitle()
-        );
+        return toResponse(ticket);
     }
 
     @PreAuthorize("hasRole('SENIOR')")
     @Transactional
     public TicketResponse start(UUID id, String actor) {
 
-        TicketEntity ticket = tickets.findById(id)
+        TicketEntity ticket = tickets.findByIdForUpdate(id)
                 .orElseThrow(() -> new TicketNotFound(id));
 
         TicketStatus currentStatus =
                 TicketStatus.valueOf(ticket.getStatus());
+
+        // Repeated request: do not notify again.
+        if (currentStatus == TicketStatus.IN_PROGRESS) {
+            return toResponse(ticket);
+        }
 
         TicketStatus newStatus = move(
                 currentStatus,
@@ -91,23 +104,51 @@ public class TicketService {
         tickets.flush();
 
         log.info(
-                "Ticket {} changed from {} to {} by {}",
+                "Ticket {} changed from {} to {}",
                 id,
                 currentStatus,
-                newStatus,
-                actor
+                newStatus
         );
 
-        return new TicketResponse(
-                ticket.getId(),
-                ticket.getBusinessKey(),
-                ticket.getStatus(),
-                ticket.getTitle()
-        );
+        notifyAfterCommit(ticket.getBusinessKey());
+
+        return toResponse(ticket);
+    }
+
+    private void notifyAfterCommit(String businessKey) {
+
+        TransactionSynchronizationManager
+                .registerSynchronization(
+                        new TransactionSynchronization() {
+
+                            @Override
+                            public void afterCommit() {
+
+                                try {
+                                    notifier.notifyCreated(businessKey);
+
+                                } catch (DownstreamUnavailable ex) {
+
+                                    log.info(
+                                            "correlationId={} downstream unavailable",
+                                            MDC.get("correlationId")
+                                    );
+
+                                } catch (DownstreamRejected ex) {
+
+                                    log.info(
+                                            "correlationId={} downstream rejected",
+                                            MDC.get("correlationId")
+                                    );
+                                }
+                            }
+                        }
+                );
     }
 
     @Transactional
     public void insertTwice(String businessKey) {
+
         try {
             tickets.insert(
                     createTicket(
@@ -132,11 +173,22 @@ public class TicketService {
         }
     }
 
+    private TicketResponse toResponse(TicketEntity ticket) {
+
+        return new TicketResponse(
+                ticket.getId(),
+                ticket.getBusinessKey(),
+                ticket.getStatus(),
+                ticket.getTitle()
+        );
+    }
+
     private TicketEntity createTicket(
             UUID id,
             String businessKey,
             String title
     ) {
+
         TicketEntity ticket = new TicketEntity();
 
         ticket.setId(id);

@@ -1,5 +1,6 @@
 package com.example.helpdesk.config;
 
+import org.slf4j.MDC;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
@@ -10,17 +11,35 @@ public class DownstreamConfig {
 
     @Bean
     public RestClient downstreamClient(
+            RestClient.Builder builder,
             DownstreamProperties properties
     ) {
-        SimpleClientHttpRequestFactory factory =
-                new SimpleClientHttpRequestFactory();
+        return downstream(builder, properties);
+    }
+
+    public static RestClient downstream(
+            RestClient.Builder builder,
+            DownstreamProperties properties
+    ) {
+        var factory = new SimpleClientHttpRequestFactory();
 
         factory.setConnectTimeout(properties.timeout());
         factory.setReadTimeout(properties.timeout());
 
-        return RestClient.builder()
+        return builder
                 .baseUrl(properties.baseUrl().toString())
                 .requestFactory(factory)
+                .requestInterceptor((request, body, execution) -> {
+
+                    String id = MDC.get("correlationId");
+
+                    if (id != null) {
+                        request.getHeaders()
+                                .set("X-Correlation-Id", id);
+                    }
+
+                    return execution.execute(request, body);
+                })
                 .build();
     }
 }
