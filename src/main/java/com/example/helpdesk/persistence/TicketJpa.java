@@ -49,4 +49,18 @@ public class TicketJpa {
     public void flush() {
         entityManager.flush();
     }
+
+    public java.util.List<TicketEntity> findAll() {
+        return entityManager.createQuery(
+                "SELECT t FROM TicketEntity t ORDER BY t.createdAt DESC",
+                TicketEntity.class
+        ).getResultList();
+    }
+
+    public java.util.List<TicketEntity> findByEmployeeEmail(String email) {
+        return entityManager.createQuery(
+                "SELECT t FROM TicketEntity t WHERE t.employeeEmail = :email ORDER BY t.createdAt DESC",
+                TicketEntity.class
+        ).setParameter("email", email).getResultList();
+    }
 }

@@ -75,7 +75,7 @@ public class SecurityConfig {
                                 "/swagger-ui.html",
                                 "/v3/api-docs/**",
                                 "/",
-                                "/index.html", "/login.html", "/login.css", "/login.js", "/portal.js", "/requests.js",
+                                "/index.html", "/login.html", "/login.css", "/login.js", "/portal.js", "/requests.js", "/ticket-list.js",
                                 "/style.css",
                                 "/app.js",
                                 "/favicon.ico"
@@ -83,13 +83,18 @@ public class SecurityConfig {
 
                         .requestMatchers(
                                 HttpMethod.POST,
-                                "/api/v1/tickets/*/start"
+                                "/api/v1/tickets/*/start", "/api/v1/tickets/*/resolve"
                         ).hasRole("ADMIN")
 
                         .requestMatchers(
                                 HttpMethod.POST,
                                 "/api/v1/tickets"
                         ).hasAnyRole("EMPLOYEE", "ADMIN")
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/v1/tickets/all"
+                        ).hasRole("ADMIN")
+
 
                         .requestMatchers(
                                 HttpMethod.GET,

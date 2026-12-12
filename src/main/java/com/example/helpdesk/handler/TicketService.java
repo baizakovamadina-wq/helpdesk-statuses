@@ -225,4 +225,58 @@ public class TicketService {
         }
     }
 
+
+    @Transactional(readOnly = true)
+    public java.util.List<TicketResponse> findMyTickets(String email) {
+        return tickets.findByEmployeeEmail(email)
+                .stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @Transactional(readOnly = true)
+    public java.util.List<TicketResponse> findAllTickets() {
+        return tickets.findAll()
+                .stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @Transactional
+    public TicketResponse resolve(UUID id) {
+
+        TicketEntity ticket = tickets.findByIdForUpdate(id)
+                .orElseThrow(() -> new TicketNotFound(id));
+
+        TicketStatus current = TicketStatus.valueOf(ticket.getStatus());
+
+        if (current == TicketStatus.RESOLVED) {
+            return toResponse(ticket);
+        }
+
+        TicketStatus next = move(current, TicketStatus.RESOLVED);
+
+        ticket.setStatus(next.name());
+        tickets.flush();
+
+        return toResponse(ticket);
+    }
+
+    @Transactional(readOnly = true)
+    public TicketResponse findAuthorizedTicket(
+            UUID id,
+            String email,
+            boolean admin
+    ) {
+        TicketEntity ticket = tickets.findById(id)
+                .orElseThrow(() -> new TicketNotFound(id));
+
+        if (!admin && !email.equals(ticket.getEmployeeEmail())) {
+            throw new TicketNotFound(id);
+        }
+
+        return toResponse(ticket);
+    }
 }

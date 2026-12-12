@@ -120,7 +120,7 @@ class TicketControllerTest {
 
         UUID id = UUID.randomUUID();
 
-        when(service.findById(id))
+        when(service.findAuthorizedTicket(id, "user", false))
                 .thenThrow(new TicketNotFound(id));
 
         mvc.perform(get("/api/v1/tickets/{id}", id)

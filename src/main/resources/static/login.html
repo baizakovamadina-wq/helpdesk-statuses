@@ -94,14 +94,100 @@
         </section>
 
         <section id="requestsView" hidden>
-            <h2>My Requests</h2>
-            <p>Ticket history will be connected in the next stage.</p>
-        </section>
+    <h2>My Requests</h2>
+    <p class="page-description">View and track your submitted requests.</p>
+
+    <div class="ticket-stats" id="requestsStats"></div>
+
+    <div class="ticket-toolbar">
+        <input id="requestsSearch"
+               placeholder="Search requests...">
+
+        <select id="requestsStatus">
+            <option value="">All statuses</option>
+            <option value="OPEN">Open</option>
+            <option value="IN_PROGRESS">In progress</option>
+            <option value="RESOLVED">Resolved</option>
+        </select>
+
+        <select id="requestsPriority">
+            <option value="">All priorities</option>
+            <option value="LOW">Low</option>
+            <option value="MEDIUM">Medium</option>
+            <option value="HIGH">High</option>
+            <option value="CRITICAL">Critical</option>
+        </select>
+
+        <button id="requestsRefresh">Refresh</button>
+    </div>
+
+    <div id="requestsMessage"></div>
+
+    <div class="ticket-table-wrapper">
+        <table class="ticket-table">
+            <thead>
+                <tr>
+                    <th>Request</th>
+                    <th>Employee</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Created</th>
+                </tr>
+            </thead>
+            <tbody id="requestsRows"></tbody>
+        </table>
+    </div>
+
+    <div id="requestsDetails" class="ticket-details" hidden></div>
+</section>
 
         <section id="adminView" hidden>
-            <h2>Administration</h2>
-            <p>Ticket management will be connected in the next stage.</p>
-        </section>
+    <h2>Administration</h2>
+    <p class="page-description">Manage all employee requests.</p>
+
+    <div class="ticket-stats" id="adminStats"></div>
+
+    <div class="ticket-toolbar">
+        <input id="adminSearch"
+               placeholder="Search requests...">
+
+        <select id="adminStatus">
+            <option value="">All statuses</option>
+            <option value="OPEN">Open</option>
+            <option value="IN_PROGRESS">In progress</option>
+            <option value="RESOLVED">Resolved</option>
+        </select>
+
+        <select id="adminPriority">
+            <option value="">All priorities</option>
+            <option value="LOW">Low</option>
+            <option value="MEDIUM">Medium</option>
+            <option value="HIGH">High</option>
+            <option value="CRITICAL">Critical</option>
+        </select>
+
+        <button id="adminRefresh">Refresh</button>
+    </div>
+
+    <div id="adminMessage"></div>
+
+    <div class="ticket-table-wrapper">
+        <table class="ticket-table">
+            <thead>
+                <tr>
+                    <th>Request</th>
+                    <th>Employee</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Created</th>
+                </tr>
+            </thead>
+            <tbody id="adminRows"></tbody>
+        </table>
+    </div>
+
+    <div id="adminDetails" class="ticket-details" hidden></div>
+</section>
 
         <section id="requestView" hidden>
             <h2 id="requestTitle"></h2>
@@ -160,5 +246,5 @@
     </main>
 </section>
 <script src="portal.js"></script>
-<script src="requests.js"></script></body>
+<script src="requests.js"></script><script src="ticket-list.js"></script></body>
 </html>
