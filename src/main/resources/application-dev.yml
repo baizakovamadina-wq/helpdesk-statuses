@@ -10,6 +10,6 @@ app:
     timeout: 2s
 
   jwt:
-    secret: "helpdesk-local-development-secret-key-2026"
+    secret: ${CSS_JWT_SECRET}
     issuer: helpdesk-statuses
     ttl: 15m

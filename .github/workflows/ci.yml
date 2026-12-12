@@ -1,3 +1,6 @@
+env:
+  CSS_JWT_SECRET: ${{ secrets.CSS_JWT_SECRET }}
+
 name: Helpdesk CI
 
 on:
