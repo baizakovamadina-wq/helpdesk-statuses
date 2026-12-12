@@ -84,18 +84,18 @@ public class SecurityConfig {
                         .requestMatchers(
                                 HttpMethod.POST,
                                 "/api/v1/tickets/*/start"
-                        ).hasRole("SENIOR")
+                        ).hasRole("ADMIN")
 
                         .requestMatchers(
                                 HttpMethod.POST,
                                 "/api/v1/tickets"
-                        ).hasAnyRole("JUNIOR", "SENIOR")
+                        ).hasAnyRole("EMPLOYEE", "ADMIN")
 
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/api/v1/tickets/*",
                                 "/api/me"
-                        ).hasAnyRole("JUNIOR", "SENIOR")
+                        ).hasAnyRole("EMPLOYEE", "ADMIN")
 
                         .anyRequest().denyAll()
                 )

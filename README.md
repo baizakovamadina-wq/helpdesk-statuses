@@ -85,8 +85,8 @@ service desk portal.
 
 | Username | Password | Role |
 |----------|----------|------|
-| junior | junior123 | JUNIOR |
-| senior | senior123 | SENIOR |
+| employee | employee123 | EMPLOYEE |
+| admin | admin123 | ADMIN |
 
 These accounts are available only in the dev profile.
 
@@ -112,20 +112,20 @@ the CSS_JWT_SECRET environment variable.
 |--------|----------|--------|
 | POST | /api/v1/auth/login | Public (dev only) |
 | GET | /actuator/health | Public |
-| GET | /api/me | JUNIOR, SENIOR |
-| POST | /api/v1/tickets | JUNIOR, SENIOR |
-| GET | /api/v1/tickets/{id} | JUNIOR, SENIOR |
-| POST | /api/v1/tickets/{id}/start | SENIOR only |
+| GET | /api/me | EMPLOYEE, ADMIN |
+| POST | /api/v1/tickets | EMPLOYEE, ADMIN |
+| GET | /api/v1/tickets/{id} | EMPLOYEE, ADMIN |
+| POST | /api/v1/tickets/{id}/start | ADMIN only |
 
 ### Role Permissions
 
-| Action | JUNIOR | SENIOR |
+| Action | EMPLOYEE | ADMIN |
 |--------|--------|--------|
 | Create ticket | Allowed | Allowed |
 | View ticket | Allowed | Allowed |
 | Start ticket | Forbidden | Allowed |
 
-Only SENIOR can change a ticket status
+Only ADMIN can change a ticket status
 from OPEN to IN_PROGRESS.
 
 Authorization is implemented in both the

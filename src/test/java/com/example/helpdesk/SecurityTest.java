@@ -65,16 +65,16 @@ class SecurityTest {
     }
 
     @Test
-    void juniorCannotStartTicket() throws Exception {
+    void employeeCannotStartTicket() throws Exception {
 
         UUID id = UUID.randomUUID();
 
         mvc.perform(post("/api/v1/tickets/{id}/start", id)
                         .with(jwt()
-                                .jwt(token -> token.subject("junior"))
+                                .jwt(token -> token.subject("employee"))
                                 .authorities(
                                         new SimpleGrantedAuthority(
-                                                "ROLE_JUNIOR"
+                                                "ROLE_EMPLOYEE"
                                         )
                                 ))
                         .header("X-Correlation-Id", "security-403"))
@@ -90,11 +90,11 @@ class SecurityTest {
     }
 
     @Test
-    void seniorCanStartTicket() throws Exception {
+    void adminCanStartTicket() throws Exception {
 
         UUID id = UUID.randomUUID();
 
-        when(service.start(id, "senior"))
+        when(service.start(id, "admin"))
                 .thenReturn(new TicketResponse(
                         id,
                         "LAB5-TEST",
@@ -104,17 +104,17 @@ class SecurityTest {
 
         mvc.perform(post("/api/v1/tickets/{id}/start", id)
                         .with(jwt()
-                                .jwt(token -> token.subject("senior"))
+                                .jwt(token -> token.subject("admin"))
                                 .authorities(
                                         new SimpleGrantedAuthority(
-                                                "ROLE_SENIOR"
+                                                "ROLE_ADMIN"
                                         )
                                 )))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status")
                         .value("IN_PROGRESS"));
 
-        verify(service).start(id, "senior");
+        verify(service).start(id, "admin");
     }
 
     @Test
@@ -127,38 +127,38 @@ class SecurityTest {
     }
 
     @Test
-    void meReturnsJuniorIdentity() throws Exception {
+    void meReturnsEmployeeIdentity() throws Exception {
 
         mvc.perform(get("/api/me")
                         .with(jwt()
-                                .jwt(token -> token.subject("junior"))
+                                .jwt(token -> token.subject("employee"))
                                 .authorities(
                                         new SimpleGrantedAuthority(
-                                                "ROLE_JUNIOR"
+                                                "ROLE_EMPLOYEE"
                                         )
                                 )))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.username")
-                        .value("junior"))
+                        .value("employee"))
                 .andExpect(jsonPath("$.authorities[0]")
-                        .value("ROLE_JUNIOR"));
+                        .value("ROLE_EMPLOYEE"));
     }
 
     @Test
-    void meReturnsSeniorIdentity() throws Exception {
+    void meReturnsAdminIdentity() throws Exception {
 
         mvc.perform(get("/api/me")
                         .with(jwt()
-                                .jwt(token -> token.subject("senior"))
+                                .jwt(token -> token.subject("admin"))
                                 .authorities(
                                         new SimpleGrantedAuthority(
-                                                "ROLE_SENIOR"
+                                                "ROLE_ADMIN"
                                         )
                                 )))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.username")
-                        .value("senior"))
+                        .value("admin"))
                 .andExpect(jsonPath("$.authorities[0]")
-                        .value("ROLE_SENIOR"));
+                        .value("ROLE_ADMIN"));
     }
 }

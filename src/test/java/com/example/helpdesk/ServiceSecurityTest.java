@@ -26,8 +26,8 @@ class ServiceSecurityTest {
     private TicketService service;
 
     @Test
-    @WithMockUser(username = "junior", roles = "JUNIOR")
-    void juniorCannotStartTicketDirectly() {
+    @WithMockUser(username = "employee", roles = "EMPLOYEE")
+    void employeeCannotStartTicketDirectly() {
 
         UUID id = UUID.randomUUID();
 
@@ -38,7 +38,7 @@ class ServiceSecurityTest {
 
         assertThrows(
                 AccessDeniedException.class,
-                () -> service.start(id, "junior")
+                () -> service.start(id, "employee")
         );
 
         TicketResponse ticket = service.findById(id);
@@ -47,8 +47,8 @@ class ServiceSecurityTest {
     }
 
     @Test
-    @WithMockUser(username = "senior", roles = "SENIOR")
-    void seniorCanStartTicketDirectly() {
+    @WithMockUser(username = "admin", roles = "ADMIN")
+    void adminCanStartTicketDirectly() {
 
         UUID id = UUID.randomUUID();
 
@@ -57,7 +57,7 @@ class ServiceSecurityTest {
 
         service.register(id, businessKey, "Security test");
 
-        TicketResponse result = service.start(id, "senior");
+        TicketResponse result = service.start(id, "admin");
 
         assertEquals("IN_PROGRESS", result.status());
 

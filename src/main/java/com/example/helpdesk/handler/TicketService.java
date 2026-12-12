@@ -79,7 +79,7 @@ public class TicketService {
         return toResponse(ticket);
     }
 
-    @PreAuthorize("hasRole('SENIOR')")
+    @PreAuthorize("hasRole('ADMIN')")
     @Transactional
     public TicketResponse start(UUID id, String actor) {
 

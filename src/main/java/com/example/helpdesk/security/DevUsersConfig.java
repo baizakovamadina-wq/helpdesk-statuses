@@ -25,21 +25,21 @@ public class DevUsersConfig {
             PasswordEncoder passwordEncoder
     ) {
 
-        UserDetails junior = User.builder()
-                .username("junior")
-                .password(passwordEncoder.encode("junior123"))
-                .roles("JUNIOR")
+        UserDetails employee = User.builder()
+                .username("employee")
+                .password(passwordEncoder.encode("employee123"))
+                .roles("EMPLOYEE")
                 .build();
 
-        UserDetails senior = User.builder()
-                .username("senior")
-                .password(passwordEncoder.encode("senior123"))
-                .roles("SENIOR")
+        UserDetails admin = User.builder()
+                .username("admin")
+                .password(passwordEncoder.encode("admin123"))
+                .roles("ADMIN")
                 .build();
 
         return new InMemoryUserDetailsManager(
-                junior,
-                senior
+                employee,
+                admin
         );
     }
 }

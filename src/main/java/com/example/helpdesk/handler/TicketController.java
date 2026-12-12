@@ -108,7 +108,7 @@ public class TicketController {
         return ResponseEntity.ok(service.findById(id));
     }
 
-    @Operation(summary = "Start ticket - SENIOR only")
+    @Operation(summary = "Start ticket - ADMIN only")
     @ApiResponses({
             @ApiResponse(
                     responseCode = "200",
@@ -130,7 +130,7 @@ public class TicketController {
             ),
             @ApiResponse(
                     responseCode = "403",
-                    description = "SENIOR role required",
+                    description = "ADMIN role required",
                     content = @Content(
                             schema = @Schema(
                                     implementation = ApiError.class

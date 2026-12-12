@@ -47,14 +47,14 @@ class JwtServiceTest {
     }
 
     @Test
-    void juniorTokenContainsCorrectClaims() {
+    void employeeTokenContainsCorrectClaims() {
 
         var authentication =
                 new UsernamePasswordAuthenticationToken(
-                        "junior",
+                        "employee",
                         null,
                         List.of(
-                                new SimpleGrantedAuthority("ROLE_JUNIOR")
+                                new SimpleGrantedAuthority("ROLE_EMPLOYEE")
                         )
                 );
 
@@ -62,7 +62,7 @@ class JwtServiceTest {
 
         Jwt decoded = decoder.decode(token);
 
-        assertEquals("junior", decoded.getSubject());
+        assertEquals("employee", decoded.getSubject());
 
         assertEquals(
                 "helpdesk-statuses",
@@ -70,20 +70,20 @@ class JwtServiceTest {
         );
 
         assertEquals(
-                List.of("JUNIOR"),
+                List.of("EMPLOYEE"),
                 decoded.getClaimAsStringList("roles")
         );
     }
 
     @Test
-    void seniorTokenContainsCorrectRole() {
+    void adminTokenContainsCorrectRole() {
 
         var authentication =
                 new UsernamePasswordAuthenticationToken(
-                        "senior",
+                        "admin",
                         null,
                         List.of(
-                                new SimpleGrantedAuthority("ROLE_SENIOR")
+                                new SimpleGrantedAuthority("ROLE_ADMIN")
                         )
                 );
 
@@ -91,10 +91,10 @@ class JwtServiceTest {
 
         Jwt decoded = decoder.decode(token);
 
-        assertEquals("senior", decoded.getSubject());
+        assertEquals("admin", decoded.getSubject());
 
         assertEquals(
-                List.of("SENIOR"),
+                List.of("ADMIN"),
                 decoded.getClaimAsStringList("roles")
         );
     }
@@ -104,10 +104,10 @@ class JwtServiceTest {
 
         var authentication =
                 new UsernamePasswordAuthenticationToken(
-                        "junior",
+                        "employee",
                         null,
                         List.of(
-                                new SimpleGrantedAuthority("ROLE_JUNIOR")
+                                new SimpleGrantedAuthority("ROLE_EMPLOYEE")
                         )
                 );
 
@@ -154,10 +154,10 @@ class JwtServiceTest {
 
         var authentication =
                 new UsernamePasswordAuthenticationToken(
-                        "senior",
+                        "admin",
                         null,
                         List.of(
-                                new SimpleGrantedAuthority("ROLE_SENIOR")
+                                new SimpleGrantedAuthority("ROLE_ADMIN")
                         )
                 );
 

@@ -50,7 +50,7 @@ class TicketControllerTest {
 
         mvc.perform(post("/api/v1/tickets")
                         .with(jwt().authorities(
-                                new SimpleGrantedAuthority("ROLE_JUNIOR")
+                                new SimpleGrantedAuthority("ROLE_EMPLOYEE")
                         ))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
@@ -78,7 +78,7 @@ class TicketControllerTest {
 
         mvc.perform(post("/api/v1/tickets")
                         .with(jwt().authorities(
-                                new SimpleGrantedAuthority("ROLE_JUNIOR")
+                                new SimpleGrantedAuthority("ROLE_EMPLOYEE")
                         ))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
@@ -105,7 +105,7 @@ class TicketControllerTest {
 
         mvc.perform(get("/api/v1/tickets/{id}", id)
                         .with(jwt().authorities(
-                                new SimpleGrantedAuthority("ROLE_JUNIOR")
+                                new SimpleGrantedAuthority("ROLE_EMPLOYEE")
                         )))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value("NOT_FOUND"));
@@ -124,7 +124,7 @@ class TicketControllerTest {
 
         mvc.perform(post("/api/v1/tickets")
                         .with(jwt().authorities(
-                                new SimpleGrantedAuthority("ROLE_JUNIOR")
+                                new SimpleGrantedAuthority("ROLE_EMPLOYEE")
                         ))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
@@ -142,7 +142,7 @@ class TicketControllerTest {
 
         mvc.perform(get("/api/v1/tickets/abc")
                         .with(jwt().authorities(
-                                new SimpleGrantedAuthority("ROLE_JUNIOR")
+                                new SimpleGrantedAuthority("ROLE_EMPLOYEE")
                         )))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("VALIDATION"))
@@ -157,7 +157,7 @@ class TicketControllerTest {
 
         mvc.perform(get("/api/v1/tickets/abc")
                         .with(jwt().authorities(
-                                new SimpleGrantedAuthority("ROLE_JUNIOR")
+                                new SimpleGrantedAuthority("ROLE_EMPLOYEE")
                         ))
                         .header(
                                 "X-Correlation-Id",
