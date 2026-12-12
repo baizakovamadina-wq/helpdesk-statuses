@@ -361,3 +361,73 @@ footer {
         padding: 10px;
     }
 }
+
+.request-form {
+    max-width: 700px;
+    margin-top: 25px;
+}
+
+.request-intro {
+    color: #6b778c;
+    line-height: 1.6;
+}
+
+.request-form input[readonly] {
+    background: #f4f5f7;
+    color: #42526e;
+}
+
+.required-note {
+    color: #6b778c;
+    font-size: 13px;
+    margin-top: 20px;
+}
+
+.form-actions {
+    display: flex;
+    gap: 15px;
+    margin-top: 25px;
+}
+
+#submitRequestBtn {
+    background: #0052cc;
+    color: white;
+    padding: 13px 25px;
+    border: none;
+    border-radius: 5px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#submitRequestBtn:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+#backBtn {
+    background: transparent;
+    color: #0052cc;
+    border: none;
+    padding: 13px 20px;
+    cursor: pointer;
+}
+
+#requestResult {
+    padding: 18px;
+    border-radius: 6px;
+    margin-top: 20px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+}
+
+.request-success {
+    background: #e3fcef;
+    color: #006644;
+}
+
+.request-error {
+    background: #ffebe6;
+    color: #bf2600;
+}
+

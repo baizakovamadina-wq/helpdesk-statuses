@@ -105,11 +105,42 @@
 
         <section id="requestView" hidden>
             <h2 id="requestTitle"></h2>
-            <p>Request submission will be connected in the next stage.</p>
-            <button id="backBtn">Back to IT Support</button>
+            <p class="request-intro">
+    Complete the form below to submit a request to IT Support.
+</p>
+
+<form id="requestForm" class="request-form">
+
+    <label>Raise this request on behalf of</label>
+    <input id="requestEmployee" readonly>
+
+    <label>Request type</label>
+    <input id="requestType" readonly>
+
+    <label for="requestSummary">Summary *</label>
+    <input id="requestSummary"
+           maxlength="120"
+           placeholder="Enter a short title for your request"
+           required>
+
+    <p class="required-note">* Required fields</p>
+
+    <div id="requestResult" hidden></div>
+
+    <div class="form-actions">
+        <button id="submitRequestBtn" type="submit">
+            Submit request
+        </button>
+        <button id="backBtn" type="button">
+            Cancel
+        </button>
+    </div>
+
+</form>
+            
         </section>
     </main>
 </section>
 <script src="portal.js"></script>
-</body>
+<script src="requests.js"></script></body>
 </html>
