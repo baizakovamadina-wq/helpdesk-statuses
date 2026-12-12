@@ -75,7 +75,7 @@ public class SecurityConfig {
                                 "/swagger-ui.html",
                                 "/v3/api-docs/**",
                                 "/",
-                                "/index.html",
+                                "/index.html", "/login.html", "/login.css", "/login.js", "/portal.js",
                                 "/style.css",
                                 "/app.js",
                                 "/favicon.ico"

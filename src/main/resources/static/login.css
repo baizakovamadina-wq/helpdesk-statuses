@@ -1,0 +1,363 @@
+﻿* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f4f5f7;
+    color: #172b4d;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.header {
+    background: #eda546;
+    color: white;
+    padding: 20px 40px;
+    display: flex;
+    align-items: center;
+    gap: 25px;
+}
+
+.brand {
+    font-size: 25px;
+    font-weight: 700;
+}
+
+.header span {
+    font-size: 14px;
+}
+
+.login-container {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 40px 20px;
+}
+
+.login-card {
+    background: white;
+    width: 100%;
+    max-width: 440px;
+    padding: 40px;
+    border-radius: 10px;
+    border: 1px solid #dfe1e6;
+    box-shadow: 0 8px 30px rgba(23,43,77,.08);
+}
+
+.logo {
+    width: 58px;
+    height: 58px;
+    margin: 0 auto 22px;
+    border-radius: 14px;
+    background: #16858a;
+    color: white;
+    display: grid;
+    place-items: center;
+    font-weight: bold;
+    font-size: 23px;
+}
+
+h1 {
+    text-align: center;
+    font-size: 25px;
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #6b778c;
+    font-size: 14px;
+    margin-bottom: 30px;
+}
+
+label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    margin: 18px 0 8px;
+}
+
+input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #c1c7d0;
+    border-radius: 5px;
+    font-size: 14px;
+    outline: none;
+}
+
+input:focus {
+    border-color: #0052cc;
+    box-shadow: 0 0 0 2px #deebff;
+}
+
+.password-field {
+    position: relative;
+}
+
+.password-field input {
+    padding-right: 65px;
+}
+
+#togglePassword {
+    position: absolute;
+    right: 10px;
+    top: 12px;
+    border: none;
+    background: transparent;
+    color: #0052cc;
+    cursor: pointer;
+}
+
+.login-button {
+    width: 100%;
+    margin-top: 25px;
+    padding: 13px;
+    border: none;
+    border-radius: 5px;
+    background: #0052cc;
+    color: white;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.login-button:hover {
+    background: #0747a6;
+}
+
+.login-button:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+.notice {
+    background: #deebff;
+    padding: 15px;
+    margin-top: 25px;
+    border-radius: 5px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.security-note {
+    text-align: center;
+    color: #6b778c;
+    font-size: 12px;
+    margin-top: 22px;
+}
+
+#errorMessage {
+    background: #ffebe6;
+    color: #bf2600;
+    padding: 12px;
+    border-radius: 5px;
+    font-size: 13px;
+    margin-top: 15px;
+}
+
+footer {
+    text-align: center;
+    padding: 22px;
+    color: #6b778c;
+    font-size: 12px;
+}
+
+@media (max-width: 500px) {
+    .header {
+        padding: 18px;
+    }
+
+    .header span {
+        display: none;
+    }
+
+    .login-card {
+        padding: 25px;
+    }
+}
+
+[hidden] {
+    display: none !important;
+}
+
+.portal-nav {
+    background: #eda546;
+    padding: 16px 35px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+.portal-nav button {
+    background: transparent;
+    color: white;
+    border: none;
+    padding: 10px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.portal-nav .nav-brand {
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.profile-wrapper {
+    position: relative;
+}
+
+.profile-menu {
+    position: absolute;
+    right: 0;
+    top: 45px;
+    width: 180px;
+    background: white;
+    border: 1px solid #dfe1e6;
+    border-radius: 5px;
+    box-shadow: 0 5px 15px #0002;
+    z-index: 10;
+}
+
+.profile-menu button {
+    display: block;
+    color: #172b4d;
+    width: 100%;
+    text-align: left;
+    padding: 14px;
+}
+
+.profile-menu button:hover {
+    background: #f4f5f7;
+}
+
+.portal-content {
+    max-width: 1100px;
+    margin: 40px auto;
+    padding: 35px;
+    background: white;
+    border: 1px solid #dfe1e6;
+    border-radius: 8px;
+    min-height: 600px;
+}
+
+.portal-heading {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.portal-heading h1 {
+    font-size: 32px;
+}
+
+.portal-heading p {
+    color: #6b778c;
+}
+
+#serviceSearch {
+    max-width: 600px;
+    margin: 15px auto;
+}
+
+.service-layout {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: 30px;
+}
+
+#categories {
+    border-right: 1px solid #dfe1e6;
+    padding-right: 15px;
+}
+
+.category-button {
+    display: block;
+    width: 100%;
+    border: none;
+    background: transparent;
+    text-align: left;
+    color: #0052cc;
+    padding: 16px;
+    cursor: pointer;
+    font-size: 14px;
+    border-radius: 5px;
+}
+
+.category-button.active {
+    background: #deebff;
+    font-weight: bold;
+}
+
+.service-card {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 18px;
+    border-bottom: 1px solid #ebecf0;
+    cursor: pointer;
+    background: white;
+    width: 100%;
+    text-align: left;
+    border-top: none;
+    border-left: none;
+    border-right: none;
+}
+
+.service-card:hover {
+    background: #f4f5f7;
+}
+
+.service-icon {
+    font-size: 27px;
+    width: 42px;
+}
+
+.service-name {
+    color: #0052cc;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.service-description {
+    color: #6b778c;
+    font-size: 13px;
+    margin-top: 6px;
+}
+
+.profile-details {
+    max-width: 550px;
+    padding: 25px;
+    border: 1px solid #dfe1e6;
+    border-radius: 6px;
+}
+
+@media (max-width: 700px) {
+    .service-layout {
+        grid-template-columns: 1fr;
+    }
+
+    #categories {
+        border-right: none;
+    }
+
+    .portal-content {
+        margin: 15px;
+        padding: 20px;
+    }
+
+    .portal-nav {
+        flex-wrap: wrap;
+        padding: 10px;
+    }
+}

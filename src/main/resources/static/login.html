@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HelpDesk | Sign in</title>
+    <link rel="stylesheet" href="login.css">
+</head>
+<body>
+<header class="header">
+    <div class="brand">HelpDesk</div>
+    <span>Corporate IT Service Desk</span>
+</header>
+
+<main class="login-container">
+    <section class="login-card">
+        <div class="logo">HD</div>
+        <h1>Welcome to HelpDesk</h1>
+        <p class="subtitle">Sign in with your corporate account</p>
+
+        <form id="loginForm">
+            <label for="email">Corporate email</label>
+            <input id="email" type="email"
+                   placeholder="name@company.com"
+                   autocomplete="username" required>
+
+            <label for="password">Password</label>
+            <div class="password-field">
+                <input id="password" type="password"
+                       placeholder="Enter your password"
+                       autocomplete="current-password" required>
+                <button id="togglePassword" type="button">Show</button>
+            </div>
+
+            <div id="errorMessage" role="alert" hidden></div>
+
+            <button id="submitButton" class="login-button" type="submit">
+                Log in
+            </button>
+        </form>
+
+        <div class="notice">
+            Your corporate account is provided by the IT department.
+            If you cannot access your account, please contact IT Support.
+        </div>
+
+        <p class="security-note">Authorized employees only</p>
+    </section>
+</main>
+
+<footer>HelpDesk | Corporate IT Service Management</footer>
+<script src="login.js"></script>
+<section id="portal" hidden>
+    <nav class="portal-nav">
+        <button id="homeBtn" class="nav-brand">HelpDesk</button>
+        <div class="nav-actions">
+            <button id="adminBtn" hidden>Administration</button>
+            <button id="requestsBtn">My Requests</button>
+            <div class="profile-wrapper">
+                <button id="profileBtn">My Account &#9662;</button>
+                <div id="profileMenu" class="profile-menu" hidden>
+                    <button id="viewProfileBtn">Profile</button>
+                    <button id="portalLogoutBtn">Log out</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="portal-content">
+        <section id="homeView">
+            <div class="portal-heading">
+                <h1>IT Support</h1>
+                <p>Welcome! How can we help you?</p>
+                <input id="serviceSearch"
+                       placeholder="Search for a service or request...">
+            </div>
+
+            <div class="service-layout">
+                <aside id="categories"></aside>
+                <section id="services"></section>
+            </div>
+        </section>
+
+        <section id="profileView" hidden>
+            <h2>My Profile</h2>
+            <div class="profile-details">
+                <label>Corporate email</label>
+                <p id="profileEmail"></p>
+                <label>Account role</label>
+                <p id="profileRole"></p>
+                <label>Account status</label>
+                <p>Active</p>
+            </div>
+        </section>
+
+        <section id="requestsView" hidden>
+            <h2>My Requests</h2>
+            <p>Ticket history will be connected in the next stage.</p>
+        </section>
+
+        <section id="adminView" hidden>
+            <h2>Administration</h2>
+            <p>Ticket management will be connected in the next stage.</p>
+        </section>
+
+        <section id="requestView" hidden>
+            <h2 id="requestTitle"></h2>
+            <p>Request submission will be connected in the next stage.</p>
+            <button id="backBtn">Back to IT Support</button>
+        </section>
+    </main>
+</section>
+<script src="portal.js"></script>
+</body>
+</html>
