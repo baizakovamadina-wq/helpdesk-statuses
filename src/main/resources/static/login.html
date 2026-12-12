@@ -114,7 +114,10 @@
     <label>Raise this request on behalf of</label>
     <input id="requestEmployee" readonly>
 
-    <label>Request type</label>
+    <label for="requestCategory">Category</label>
+<input id="requestCategory" readonly>
+
+<label>Request type</label>
     <input id="requestType" readonly>
 
     <label for="requestSummary">Summary *</label>
@@ -123,7 +126,22 @@
            placeholder="Enter a short title for your request"
            required>
 
-    <p class="required-note">* Required fields</p>
+    <label for="requestDescription">Description *</label>
+<textarea id="requestDescription"
+          rows="6"
+          maxlength="4000"
+          placeholder="Describe your request in detail"
+          required></textarea>
+
+<label for="requestPriority">Priority *</label>
+<select id="requestPriority" required>
+    <option value="LOW">Low</option>
+    <option value="MEDIUM" selected>Medium</option>
+    <option value="HIGH">High</option>
+    <option value="CRITICAL">Critical</option>
+</select>
+
+<p class="required-note">* Required fields</p>
 
     <div id="requestResult" hidden></div>
 

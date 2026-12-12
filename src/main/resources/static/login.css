@@ -431,3 +431,30 @@ footer {
     color: #bf2600;
 }
 
+
+.request-form textarea,
+.request-form select {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    border: 1px solid #dfe1e6;
+    border-radius: 5px;
+    background: #fafbfc;
+    font: inherit;
+    color: #172b4d;
+    margin-bottom: 16px;
+}
+
+.request-form textarea {
+    resize: vertical;
+    min-height: 130px;
+}
+
+.request-form textarea:focus,
+.request-form select:focus {
+    outline: none;
+    border-color: #0052cc;
+    background: white;
+}
+

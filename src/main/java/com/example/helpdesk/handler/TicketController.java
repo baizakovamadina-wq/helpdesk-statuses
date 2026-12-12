@@ -57,28 +57,22 @@ public class TicketController {
     })
     @PostMapping
     public ResponseEntity<TicketResponse> create(
-            @Valid @RequestBody CreateTicketRequest request
+            @Valid @RequestBody CreateTicketRequest request,
+            Authentication authentication
     ) {
-
         UUID id = UUID.randomUUID();
 
-        service.register(
+        TicketResponse response = service.register(
                 id,
-                request.businessKey(),
-                request.title()
-        );
-
-        TicketResponse response = new TicketResponse(
-                id,
-                request.businessKey(),
-                "OPEN",
-                request.title()
+                request,
+                authentication.getName()
         );
 
         return ResponseEntity
                 .created(URI.create("/api/v1/tickets/" + id))
                 .body(response);
     }
+
 
     @Operation(summary = "Get ticket by ID")
     @ApiResponses({

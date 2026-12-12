@@ -174,12 +174,17 @@ public class TicketService {
     }
 
     private TicketResponse toResponse(TicketEntity ticket) {
-
         return new TicketResponse(
                 ticket.getId(),
                 ticket.getBusinessKey(),
                 ticket.getStatus(),
-                ticket.getTitle()
+                ticket.getTitle(),
+                ticket.getEmployeeEmail(),
+                ticket.getCategory(),
+                ticket.getRequestType(),
+                ticket.getDescription(),
+                ticket.getPriority(),
+                ticket.getCreatedAt()
         );
     }
 
@@ -198,4 +203,26 @@ public class TicketService {
 
         return ticket;
     }
+    @Transactional
+    public TicketResponse register(UUID id, CreateTicketRequest request, String employeeEmail) {
+        try {
+            TicketEntity ticket = createTicket(
+                    id, request.businessKey(), request.title());
+
+            ticket.setEmployeeEmail(employeeEmail);
+            ticket.setCategory(request.category());
+            ticket.setRequestType(request.requestType());
+            ticket.setDescription(request.description());
+            ticket.setPriority(request.priority() == null
+                    ? "MEDIUM" : request.priority().name());
+
+            tickets.insert(ticket);
+            tickets.flush();
+
+            return toResponse(ticket);
+        } catch (DataIntegrityViolationException ex) {
+            throw new DuplicateTicket(request.businessKey());
+        }
+    }
+
 }

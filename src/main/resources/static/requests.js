@@ -1,4 +1,4 @@
-﻿(() => {
+(() => {
     const $ = id => document.getElementById(id);
 
     const form = $("requestForm");
@@ -16,6 +16,11 @@
                 $("requestTitle").textContent;
 
             $("requestSummary").value = "";
+            $("requestCategory").value =
+                $("requestView").dataset.category || "";
+            $("requestDescription").value = "";
+            $("requestPriority").value = "MEDIUM";
+            submit.textContent = "Submit request";
             result.hidden = true;
             submit.disabled = false;
             pendingKey = null;
@@ -56,7 +61,11 @@
                 },
                 body: JSON.stringify({
                     businessKey: businessKey,
-                    title: $("requestSummary").value.trim()
+                    title: $("requestSummary").value.trim(),
+                    category: $("requestCategory").value,
+                    requestType: $("requestType").value,
+                    description: $("requestDescription").value.trim(),
+                    priority: $("requestPriority").value
                 })
             });
 
@@ -83,6 +92,7 @@
                 "Request number: " + data.businessKey + "\n" +
                 "Ticket ID: " + data.id + "\n" +
                 "Status: " + data.status + "\n" +
+                "Priority: " + data.priority + "\n" +
                 "HTTP: " + response.status;
 
             result.hidden = false;

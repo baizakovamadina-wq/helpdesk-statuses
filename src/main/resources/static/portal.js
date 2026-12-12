@@ -1,4 +1,4 @@
-﻿(() => {
+(() => {
     const $ = id => document.getElementById(id);
 
     const catalog = {
@@ -51,15 +51,17 @@
         $("services").replaceChildren();
 
         const items = query
-            ? [...new Map(Object.values(catalog).flat()
-                .map(item => [item[0], item])).values()]
-            : catalog[selected];
+            ? Object.entries(catalog).flatMap(([category, services]) =>
+                services.map(([name, description]) =>
+                    [name, description, category]))
+            : catalog[selected].map(([name, description]) =>
+                [name, description, selected]);
 
         const matches = items.filter(item =>
             item.join(" ").toLowerCase().includes(query)
         );
 
-        matches.forEach(([name, description]) => {
+        matches.forEach(([name, description, category]) => {
             const button = document.createElement("button");
             button.className = "service-card";
 
@@ -82,6 +84,7 @@
 
             button.addEventListener("click", () => {
                 $("requestTitle").textContent = name;
+                $("requestView").dataset.category = category;
                 showView("requestView");
             });
 

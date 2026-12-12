@@ -4,6 +4,8 @@ import com.example.helpdesk.config.Application;
 import com.example.helpdesk.domain.DuplicateTicket;
 import com.example.helpdesk.domain.TicketNotFound;
 import com.example.helpdesk.handler.TicketController;
+import com.example.helpdesk.handler.CreateTicketRequest;
+import com.example.helpdesk.handler.TicketResponse;
 import com.example.helpdesk.handler.TicketService;
 import com.example.helpdesk.security.SecurityConfig;
 import com.example.helpdesk.security.SecurityErrorHandler;
@@ -48,6 +50,22 @@ class TicketControllerTest {
     @Test
     void createTicketReturns201() throws Exception {
 
+        when(service.register(
+                any(UUID.class),
+                any(CreateTicketRequest.class),
+                eq("user")
+        )).thenAnswer(invocation -> {
+            UUID id = invocation.getArgument(0);
+            CreateTicketRequest request = invocation.getArgument(1);
+
+            return new TicketResponse(
+                    id,
+                    request.businessKey(),
+                    "OPEN",
+                    request.title()
+            );
+        });
+
         mvc.perform(post("/api/v1/tickets")
                         .with(jwt().authorities(
                                 new SimpleGrantedAuthority("ROLE_EMPLOYEE")
@@ -68,8 +86,10 @@ class TicketControllerTest {
 
         verify(service).register(
                 any(UUID.class),
-                eq("TEST-001"),
-                eq("Network problem")
+                argThat((CreateTicketRequest request) ->
+                        "TEST-001".equals(request.businessKey())
+                        && "Network problem".equals(request.title())),
+                eq("user")
         );
     }
 
@@ -114,13 +134,12 @@ class TicketControllerTest {
     @Test
     void duplicateTicketReturns409() throws Exception {
 
-        doThrow(new DuplicateTicket("TEST-003"))
-                .when(service)
-                .register(
-                        any(UUID.class),
-                        eq("TEST-003"),
-                        anyString()
-                );
+        when(service.register(
+                any(UUID.class),
+                argThat((CreateTicketRequest request) ->
+                        "TEST-003".equals(request.businessKey())),
+                eq("user")
+        )).thenThrow(new DuplicateTicket("TEST-003"));
 
         mvc.perform(post("/api/v1/tickets")
                         .with(jwt().authorities(
