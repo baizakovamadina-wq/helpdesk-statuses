@@ -168,11 +168,11 @@ class DownstreamIntegrationTest {
                         post("/api/v1/tickets/{id}/start", id)
                                 .with(jwt()
                                         .jwt(token ->
-                                                token.subject("senior")
+                                                token.subject("admin@helpdesk.example")
                                         )
                                         .authorities(
                                                 new SimpleGrantedAuthority(
-                                                        "ROLE_SENIOR"
+                                                        "ROLE_ADMIN"
                                                 )
                                         ))
                                 .header(
@@ -333,7 +333,7 @@ class DownstreamIntegrationTest {
                         )
                                 .with(jwt().authorities(
                                         new SimpleGrantedAuthority(
-                                                "ROLE_JUNIOR"
+                                                "ROLE_EMPLOYEE"
                                         )
                                 ))
                                 .header(

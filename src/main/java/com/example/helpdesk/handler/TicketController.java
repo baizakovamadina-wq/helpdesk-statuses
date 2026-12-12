@@ -57,28 +57,22 @@ public class TicketController {
     })
     @PostMapping
     public ResponseEntity<TicketResponse> create(
-            @Valid @RequestBody CreateTicketRequest request
+            @Valid @RequestBody CreateTicketRequest request,
+            Authentication authentication
     ) {
-
         UUID id = UUID.randomUUID();
 
-        service.register(
+        TicketResponse response = service.register(
                 id,
-                request.businessKey(),
-                request.title()
-        );
-
-        TicketResponse response = new TicketResponse(
-                id,
-                request.businessKey(),
-                "OPEN",
-                request.title()
+                request,
+                authentication.getName()
         );
 
         return ResponseEntity
                 .created(URI.create("/api/v1/tickets/" + id))
                 .body(response);
     }
+
 
     @Operation(summary = "Get ticket by ID")
     @ApiResponses({
@@ -103,12 +97,23 @@ public class TicketController {
     })
     @GetMapping("/{id}")
     public ResponseEntity<TicketResponse> get(
-            @PathVariable("id") UUID id
+            @PathVariable("id") UUID id,
+            Authentication authentication
     ) {
-        return ResponseEntity.ok(service.findById(id));
+        boolean admin = authentication.getAuthorities()
+                .stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+
+        return ResponseEntity.ok(
+                service.findAuthorizedTicket(
+                        id,
+                        authentication.getName(),
+                        admin
+                )
+        );
     }
 
-    @Operation(summary = "Start ticket - SENIOR only")
+    @Operation(summary = "Start ticket - ADMIN only")
     @ApiResponses({
             @ApiResponse(
                     responseCode = "200",
@@ -130,7 +135,7 @@ public class TicketController {
             ),
             @ApiResponse(
                     responseCode = "403",
-                    description = "SENIOR role required",
+                    description = "ADMIN role required",
                     content = @Content(
                             schema = @Schema(
                                     implementation = ApiError.class
@@ -168,5 +173,24 @@ public class TicketController {
                         authentication.getName()
                 )
         );
+    }
+
+    @GetMapping("/my")
+    public java.util.List<TicketResponse> myTickets(
+            Authentication authentication
+    ) {
+        return service.findMyTickets(authentication.getName());
+    }
+
+    @GetMapping("/all")
+    public java.util.List<TicketResponse> allTickets() {
+        return service.findAllTickets();
+    }
+
+    @PostMapping("/{id}/resolve")
+    public ResponseEntity<TicketResponse> resolve(
+            @PathVariable("id") UUID id
+    ) {
+        return ResponseEntity.ok(service.resolve(id));
     }
 }

@@ -79,7 +79,7 @@ public class TicketService {
         return toResponse(ticket);
     }
 
-    @PreAuthorize("hasRole('SENIOR')")
+    @PreAuthorize("hasRole('ADMIN')")
     @Transactional
     public TicketResponse start(UUID id, String actor) {
 
@@ -174,12 +174,17 @@ public class TicketService {
     }
 
     private TicketResponse toResponse(TicketEntity ticket) {
-
         return new TicketResponse(
                 ticket.getId(),
                 ticket.getBusinessKey(),
                 ticket.getStatus(),
-                ticket.getTitle()
+                ticket.getTitle(),
+                ticket.getEmployeeEmail(),
+                ticket.getCategory(),
+                ticket.getRequestType(),
+                ticket.getDescription(),
+                ticket.getPriority(),
+                ticket.getCreatedAt()
         );
     }
 
@@ -197,5 +202,81 @@ public class TicketService {
         ticket.setTitle(title);
 
         return ticket;
+    }
+    @Transactional
+    public TicketResponse register(UUID id, CreateTicketRequest request, String employeeEmail) {
+        try {
+            TicketEntity ticket = createTicket(
+                    id, request.businessKey(), request.title());
+
+            ticket.setEmployeeEmail(employeeEmail);
+            ticket.setCategory(request.category());
+            ticket.setRequestType(request.requestType());
+            ticket.setDescription(request.description());
+            ticket.setPriority(request.priority() == null
+                    ? "MEDIUM" : request.priority().name());
+
+            tickets.insert(ticket);
+            tickets.flush();
+
+            return toResponse(ticket);
+        } catch (DataIntegrityViolationException ex) {
+            throw new DuplicateTicket(request.businessKey());
+        }
+    }
+
+
+    @Transactional(readOnly = true)
+    public java.util.List<TicketResponse> findMyTickets(String email) {
+        return tickets.findByEmployeeEmail(email)
+                .stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @Transactional(readOnly = true)
+    public java.util.List<TicketResponse> findAllTickets() {
+        return tickets.findAll()
+                .stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @Transactional
+    public TicketResponse resolve(UUID id) {
+
+        TicketEntity ticket = tickets.findByIdForUpdate(id)
+                .orElseThrow(() -> new TicketNotFound(id));
+
+        TicketStatus current = TicketStatus.valueOf(ticket.getStatus());
+
+        if (current == TicketStatus.RESOLVED) {
+            return toResponse(ticket);
+        }
+
+        TicketStatus next = move(current, TicketStatus.RESOLVED);
+
+        ticket.setStatus(next.name());
+        tickets.flush();
+
+        return toResponse(ticket);
+    }
+
+    @Transactional(readOnly = true)
+    public TicketResponse findAuthorizedTicket(
+            UUID id,
+            String email,
+            boolean admin
+    ) {
+        TicketEntity ticket = tickets.findById(id)
+                .orElseThrow(() -> new TicketNotFound(id));
+
+        if (!admin && !email.equals(ticket.getEmployeeEmail())) {
+            throw new TicketNotFound(id);
+        }
+
+        return toResponse(ticket);
     }
 }

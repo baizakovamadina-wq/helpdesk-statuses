@@ -34,13 +34,28 @@ public class JwtService {
                 .map(role -> role.substring(5))
                 .toList();
 
-        JwtClaimsSet claims = JwtClaimsSet.builder()
+        JwtClaimsSet.Builder builder = JwtClaimsSet.builder()
                 .issuer(properties.issuer())
                 .issuedAt(now)
                 .expiresAt(now.plus(properties.ttl()))
                 .subject(authentication.getName())
-                .claim("roles", roles)
-                .build();
+                .claim("roles", roles);
+
+        if (authentication.getPrincipal()
+                instanceof DatabaseUserPrincipal account) {
+
+            builder.claim(
+                    "credentialVersion",
+                    account.getCredentialVersion()
+            );
+
+            builder.claim(
+                    "mustChangePassword",
+                    account.isMustChangePassword()
+            );
+        }
+
+        JwtClaimsSet claims = builder.build();
 
         JwsHeader header = JwsHeader
                 .with(MacAlgorithm.HS256)

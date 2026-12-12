@@ -48,8 +48,8 @@ class AuthenticationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
-                                  "username": "junior",
-                                  "password": "junior123"
+                                  "username": "employee@helpdesk.example",
+                                  "password": "employee123"
                                 }
                                 """))
                 .andExpect(status().isOk())
@@ -65,7 +65,7 @@ class AuthenticationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
-                                  "username": "junior",
+                                  "username": "employee@helpdesk.example",
                                   "password": "wrongpassword"
                                 }
                                 """))
@@ -102,7 +102,7 @@ class AuthenticationTest {
                         .content("""
                                 {
                                   "username": "",
-                                  "password": "junior123"
+                                  "password": "employee123"
                                 }
                                 """))
                 .andExpect(status().isBadRequest())
@@ -132,14 +132,14 @@ class AuthenticationTest {
     }
 
     @Test
-    void realTokenReturnsSeniorIdentity() throws Exception {
+    void realTokenReturnsAdminIdentity() throws Exception {
 
         String response = mvc.perform(post("/api/v1/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
-                                  "username": "senior",
-                                  "password": "senior123"
+                                  "username": "admin@helpdesk.example",
+                                  "password": "admin123"
                                 }
                                 """))
                 .andExpect(status().isOk())
@@ -154,9 +154,9 @@ class AuthenticationTest {
         mvc.perform(get("/api/me")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.username").value("senior"))
+                .andExpect(jsonPath("$.username").value("admin@helpdesk.example"))
                 .andExpect(jsonPath("$.authorities[0]")
-                        .value("ROLE_SENIOR"));
+                        .value("ROLE_ADMIN"));
     }
 
     @Test
@@ -172,10 +172,10 @@ class AuthenticationTest {
 
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .issuer(jwtProperties.issuer())
-                .subject("junior")
+                .subject("employee@helpdesk.example")
                 .issuedAt(now.minus(Duration.ofMinutes(20)))
                 .expiresAt(now.minus(Duration.ofMinutes(5)))
-                .claim("roles", List.of("JUNIOR"))
+                .claim("roles", List.of("EMPLOYEE"))
                 .build();
 
         JwsHeader header = JwsHeader

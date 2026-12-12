@@ -1,5 +1,7 @@
 package com.example.helpdesk.security;
 
+import com.example.helpdesk.persistence.HelpdeskUserRepository;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
@@ -22,24 +24,25 @@ public class DevUsersConfig {
 
     @Bean
     public UserDetailsService userDetailsService(
-            PasswordEncoder passwordEncoder
+            PasswordEncoder passwordEncoder,
+            HelpdeskUserRepository repository
     ) {
 
-        UserDetails junior = User.builder()
-                .username("junior")
-                .password(passwordEncoder.encode("junior123"))
-                .roles("JUNIOR")
+        UserDetails employee = User.builder()
+                .username("employee@helpdesk.example")
+                .password(passwordEncoder.encode("employee123"))
+                .roles("EMPLOYEE")
                 .build();
 
-        UserDetails senior = User.builder()
-                .username("senior")
-                .password(passwordEncoder.encode("senior123"))
-                .roles("SENIOR")
+        UserDetails admin = User.builder()
+                .username("admin@helpdesk.example")
+                .password(passwordEncoder.encode("admin123"))
+                .roles("ADMIN")
                 .build();
 
-        return new InMemoryUserDetailsManager(
-                junior,
-                senior
+        return new DatabaseUserDetailsService(
+                repository,
+                new InMemoryUserDetailsManager(employee, admin)
         );
     }
 }

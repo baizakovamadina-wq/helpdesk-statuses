@@ -4,7 +4,7 @@ import com.example.helpdesk.handler.ApiError;
 
 import jakarta.validation.Valid;
 
-import org.springframework.context.annotation.Profile;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -18,7 +18,7 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 @RestController
-@Profile("dev")
+
 @RequestMapping("/api/v1/auth")
 public class AuthController {
 

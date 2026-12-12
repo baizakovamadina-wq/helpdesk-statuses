@@ -34,6 +34,21 @@ public class TicketEntity {
             updatable = false)
     private OffsetDateTime createdAt;
 
+    @Column(name = "employee_email")
+    private String employeeEmail;
+
+    @Column(name = "category")
+    private String category;
+
+    @Column(name = "request_type")
+    private String requestType;
+
+    @Column(name = "description")
+    private String description;
+
+    @Column(name = "priority", nullable = false)
+    private String priority = "MEDIUM";
+
     public TicketEntity() {
     }
 
@@ -72,4 +87,44 @@ public class TicketEntity {
     public OffsetDateTime getCreatedAt() {
         return createdAt;
     }
+    public String getEmployeeEmail() {
+        return employeeEmail;
+    }
+
+    public void setEmployeeEmail(String employeeEmail) {
+        this.employeeEmail = employeeEmail;
+    }
+
+    public String getCategory() {
+        return category;
+    }
+
+    public void setCategory(String category) {
+        this.category = category;
+    }
+
+    public String getRequestType() {
+        return requestType;
+    }
+
+    public void setRequestType(String requestType) {
+        this.requestType = requestType;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public String getPriority() {
+        return priority;
+    }
+
+    public void setPriority(String priority) {
+        this.priority = priority;
+    }
+
 }
