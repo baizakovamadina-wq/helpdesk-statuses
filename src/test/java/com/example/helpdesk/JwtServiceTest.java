@@ -51,7 +51,7 @@ class JwtServiceTest {
 
         var authentication =
                 new UsernamePasswordAuthenticationToken(
-                        "employee",
+                        "employee@helpdesk.example",
                         null,
                         List.of(
                                 new SimpleGrantedAuthority("ROLE_EMPLOYEE")
@@ -62,7 +62,7 @@ class JwtServiceTest {
 
         Jwt decoded = decoder.decode(token);
 
-        assertEquals("employee", decoded.getSubject());
+        assertEquals("employee@helpdesk.example", decoded.getSubject());
 
         assertEquals(
                 "helpdesk-statuses",
@@ -80,7 +80,7 @@ class JwtServiceTest {
 
         var authentication =
                 new UsernamePasswordAuthenticationToken(
-                        "admin",
+                        "admin@helpdesk.example",
                         null,
                         List.of(
                                 new SimpleGrantedAuthority("ROLE_ADMIN")
@@ -91,7 +91,7 @@ class JwtServiceTest {
 
         Jwt decoded = decoder.decode(token);
 
-        assertEquals("admin", decoded.getSubject());
+        assertEquals("admin@helpdesk.example", decoded.getSubject());
 
         assertEquals(
                 List.of("ADMIN"),
@@ -104,7 +104,7 @@ class JwtServiceTest {
 
         var authentication =
                 new UsernamePasswordAuthenticationToken(
-                        "employee",
+                        "employee@helpdesk.example",
                         null,
                         List.of(
                                 new SimpleGrantedAuthority("ROLE_EMPLOYEE")
@@ -154,7 +154,7 @@ class JwtServiceTest {
 
         var authentication =
                 new UsernamePasswordAuthenticationToken(
-                        "admin",
+                        "admin@helpdesk.example",
                         null,
                         List.of(
                                 new SimpleGrantedAuthority("ROLE_ADMIN")

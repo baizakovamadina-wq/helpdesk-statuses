@@ -71,7 +71,7 @@ class SecurityTest {
 
         mvc.perform(post("/api/v1/tickets/{id}/start", id)
                         .with(jwt()
-                                .jwt(token -> token.subject("employee"))
+                                .jwt(token -> token.subject("employee@helpdesk.example"))
                                 .authorities(
                                         new SimpleGrantedAuthority(
                                                 "ROLE_EMPLOYEE"
@@ -94,7 +94,7 @@ class SecurityTest {
 
         UUID id = UUID.randomUUID();
 
-        when(service.start(id, "admin"))
+        when(service.start(id, "admin@helpdesk.example"))
                 .thenReturn(new TicketResponse(
                         id,
                         "LAB5-TEST",
@@ -104,7 +104,7 @@ class SecurityTest {
 
         mvc.perform(post("/api/v1/tickets/{id}/start", id)
                         .with(jwt()
-                                .jwt(token -> token.subject("admin"))
+                                .jwt(token -> token.subject("admin@helpdesk.example"))
                                 .authorities(
                                         new SimpleGrantedAuthority(
                                                 "ROLE_ADMIN"
@@ -114,7 +114,7 @@ class SecurityTest {
                 .andExpect(jsonPath("$.status")
                         .value("IN_PROGRESS"));
 
-        verify(service).start(id, "admin");
+        verify(service).start(id, "admin@helpdesk.example");
     }
 
     @Test
@@ -131,7 +131,7 @@ class SecurityTest {
 
         mvc.perform(get("/api/me")
                         .with(jwt()
-                                .jwt(token -> token.subject("employee"))
+                                .jwt(token -> token.subject("employee@helpdesk.example"))
                                 .authorities(
                                         new SimpleGrantedAuthority(
                                                 "ROLE_EMPLOYEE"
@@ -139,7 +139,7 @@ class SecurityTest {
                                 )))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.username")
-                        .value("employee"))
+                        .value("employee@helpdesk.example"))
                 .andExpect(jsonPath("$.authorities[0]")
                         .value("ROLE_EMPLOYEE"));
     }
@@ -149,7 +149,7 @@ class SecurityTest {
 
         mvc.perform(get("/api/me")
                         .with(jwt()
-                                .jwt(token -> token.subject("admin"))
+                                .jwt(token -> token.subject("admin@helpdesk.example"))
                                 .authorities(
                                         new SimpleGrantedAuthority(
                                                 "ROLE_ADMIN"
@@ -157,7 +157,7 @@ class SecurityTest {
                                 )))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.username")
-                        .value("admin"))
+                        .value("admin@helpdesk.example"))
                 .andExpect(jsonPath("$.authorities[0]")
                         .value("ROLE_ADMIN"));
     }

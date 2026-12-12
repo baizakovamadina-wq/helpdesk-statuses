@@ -48,7 +48,7 @@ class AuthenticationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
-                                  "username": "employee",
+                                  "username": "employee@helpdesk.example",
                                   "password": "employee123"
                                 }
                                 """))
@@ -65,7 +65,7 @@ class AuthenticationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
-                                  "username": "employee",
+                                  "username": "employee@helpdesk.example",
                                   "password": "wrongpassword"
                                 }
                                 """))
@@ -138,7 +138,7 @@ class AuthenticationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
-                                  "username": "admin",
+                                  "username": "admin@helpdesk.example",
                                   "password": "admin123"
                                 }
                                 """))
@@ -154,7 +154,7 @@ class AuthenticationTest {
         mvc.perform(get("/api/me")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.username").value("admin"))
+                .andExpect(jsonPath("$.username").value("admin@helpdesk.example"))
                 .andExpect(jsonPath("$.authorities[0]")
                         .value("ROLE_ADMIN"));
     }
@@ -172,7 +172,7 @@ class AuthenticationTest {
 
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .issuer(jwtProperties.issuer())
-                .subject("employee")
+                .subject("employee@helpdesk.example")
                 .issuedAt(now.minus(Duration.ofMinutes(20)))
                 .expiresAt(now.minus(Duration.ofMinutes(5)))
                 .claim("roles", List.of("EMPLOYEE"))

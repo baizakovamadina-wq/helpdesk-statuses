@@ -26,13 +26,13 @@ public class DevUsersConfig {
     ) {
 
         UserDetails employee = User.builder()
-                .username("employee")
+                .username("employee@helpdesk.example")
                 .password(passwordEncoder.encode("employee123"))
                 .roles("EMPLOYEE")
                 .build();
 
         UserDetails admin = User.builder()
-                .username("admin")
+                .username("admin@helpdesk.example")
                 .password(passwordEncoder.encode("admin123"))
                 .roles("ADMIN")
                 .build();
