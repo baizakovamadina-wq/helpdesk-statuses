@@ -1,52 +1,56 @@
 package com.example.helpdesk.security;
 
-import com.example.helpdesk.handler.ApiError;
+import com.example.helpdesk.persistence.HelpdeskUserRepository;
 
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
-
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
-import io.swagger.v3.oas.annotations.media.Content;
-import io.swagger.v3.oas.annotations.media.Schema;
 
 @RestController
 public class MeController {
 
-    @Operation(summary = "Get current authenticated user")
-    @ApiResponses({
-            @ApiResponse(
-                    responseCode = "200",
-                    description = "Current user information",
-                    content = @Content(
-                            schema = @Schema(
-                                    implementation = MeResponse.class
-                            )
-                    )
-            ),
-            @ApiResponse(
-                    responseCode = "401",
-                    description = "Authentication required",
-                    content = @Content(
-                            schema = @Schema(
-                                    implementation = ApiError.class
-                            )
-                    )
-            )
-    })
+    private final ObjectProvider<HelpdeskUserRepository> repositories;
+
+    public MeController(
+            ObjectProvider<HelpdeskUserRepository> repositories
+    ) {
+        this.repositories = repositories;
+    }
+
     @GetMapping("/api/me")
     public MeResponse me(Authentication authentication) {
 
+        var authorities = authentication.getAuthorities()
+                .stream()
+                .map(GrantedAuthority::getAuthority)
+                .toList();
+
+        var repository = repositories.getIfAvailable();
+
+        if (repository != null) {
+            var account = repository.findByEmail(
+                    authentication.getName()
+            );
+
+            if (account.isPresent()) {
+                var user = account.get();
+
+                return new MeResponse(
+                        user.getEmail(),
+                        authorities,
+                        user.getFirstName(),
+                        user.getLastName(),
+                        user.isMustChangePassword(),
+                        true
+                );
+            }
+        }
+
         return new MeResponse(
                 authentication.getName(),
-                authentication.getAuthorities()
-                        .stream()
-                        .map(GrantedAuthority::getAuthority)
-                        .toList()
+                authorities
         );
     }
 }

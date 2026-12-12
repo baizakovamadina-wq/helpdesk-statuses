@@ -82,16 +82,68 @@
         </section>
 
         <section id="profileView" hidden>
-            <h2>My Profile</h2>
-            <div class="profile-details">
-                <label>Corporate email</label>
-                <p id="profileEmail"></p>
-                <label>Account role</label>
-                <p id="profileRole"></p>
-                <label>Account status</label>
-                <p>Active</p>
+
+    <h1>Profile</h1>
+
+    <div class="profile-card">
+
+        <div class="profile-header">
+            <div id="profileAvatar" class="profile-avatar">U</div>
+            <div>
+                <h2 id="profileFullName">User</h2>
+                <span id="profileHeaderEmail"></span>
             </div>
-        </section>
+        </div>
+
+        <h3>Personal information</h3>
+
+        <div class="profile-fields">
+
+            <div>
+                <label>First name</label>
+                <p id="profileFirstName">-</p>
+            </div>
+
+            <div>
+                <label>Last name</label>
+                <p id="profileLastName">-</p>
+            </div>
+
+            <div>
+                <label>Email address</label>
+                <p id="profileEmail">-</p>
+            </div>
+
+            <div>
+                <label>Account role</label>
+                <p id="profileRole">-</p>
+            </div>
+
+            <div>
+                <label>Account status</label>
+                <p class="profile-active">Active</p>
+            </div>
+
+        </div>
+
+        <hr>
+
+        <h3>Security</h3>
+
+        <p>Manage your account password.</p>
+
+        <button type="button" id="profileChangePassword"
+                class="admin-action-btn" hidden>
+            Change password
+        </button>
+
+        <p id="profilePasswordUnavailable"
+           class="employee-note" hidden>
+            Password management is unavailable for demo accounts.
+        </p>
+
+    </div>
+</section>
 
         <section id="requestsView" hidden>
     <h2>My Requests</h2>
@@ -142,6 +194,69 @@
 </section>
 
         <section id="adminView" hidden>
+<div class="employee-management">
+    <button type="button" id="openEmployeeForm" class="admin-action-btn">
+        + Create employee
+    </button>
+
+    <div id="employeeFormPanel" class="employee-form-panel" hidden>
+        <h2>Create employee</h2>
+        <p>Create a HelpDesk account for a new employee.</p>
+
+        <form id="employeeForm">
+            <label for="employeeFirstName">First name *</label>
+            <input id="employeeFirstName" maxlength="100" required>
+
+            <label for="employeeLastName">Last name *</label>
+            <input id="employeeLastName" maxlength="100" required>
+
+            <label for="employeeCorporateEmail">Corporate email *</label>
+            <input id="employeeCorporateEmail" type="email"
+                   maxlength="255" required>
+
+            <label>Role</label>
+            <input value="Employee" readonly>
+
+            <p class="employee-note">
+                A temporary password will be generated automatically.
+                The employee must change it on first login.
+            </p>
+
+            <button type="submit" id="createEmployeeBtn"
+                    class="admin-action-btn">
+                Create employee
+            </button>
+
+            <button type="button" id="cancelEmployeeBtn">
+                Cancel
+            </button>
+        </form>
+
+        <div id="employeeResult" role="status" hidden></div>
+
+        <div id="employeeCredentials" hidden>
+            <h3>Account created successfully</h3>
+
+            <label>Email</label>
+            <input id="createdEmployeeEmail" readonly>
+
+            <label>Temporary password</label>
+            <input id="createdEmployeePassword" readonly>
+
+            <button type="button" id="copyEmployeePassword">
+                Copy password
+            </button>
+
+            <p class="employee-note">
+                Save this password now. It will not be displayed again.
+            </p>
+
+            <button type="button" id="closeEmployeeCredentials">
+                Done
+            </button>
+        </div>
+    </div>
+</div>
     <h2>Administration</h2>
     <p class="page-description">Manage all employee requests.</p>
 
@@ -246,5 +361,53 @@
     </main>
 </section>
 <script src="portal.js"></script>
-<script src="requests.js"></script><script src="ticket-list.js"></script></body>
+<script src="requests.js"></script><script src="ticket-list.js"></script><script src="employees.js"></script>
+<div id="passwordOverlay" class="password-overlay" hidden>
+    <div class="password-card">
+        <h2 id="passwordHeading">Change password</h2>
+
+        <p id="passwordInstruction">
+            Please change your temporary password.
+        </p>
+
+        <form id="changePasswordForm">
+
+            <label for="currentPassword">Current password *</label>
+            <input id="currentPassword" type="password"
+                   autocomplete="current-password" required>
+
+            <label for="newPassword">New password *</label>
+            <input id="newPassword" type="password"
+                   autocomplete="new-password"
+                   minlength="12" maxlength="72" required>
+
+            <label for="confirmPassword">Confirm new password *</label>
+            <input id="confirmPassword" type="password"
+                   autocomplete="new-password" required>
+
+            <p class="employee-note">
+                Your new password must contain at least 12 characters.
+            </p>
+
+            <div id="passwordError" role="alert" hidden></div>
+
+            <button type="submit" id="savePasswordBtn"
+                    class="admin-action-btn">
+                Change password
+            </button>
+
+            <button type="button" id="cancelPasswordBtn">
+                Cancel
+            </button>
+
+            <button type="button" id="passwordLogoutBtn">
+                Log out
+            </button>
+
+        </form>
+    </div>
+</div>
+<script src="password.js"></script>
+<script src="profile.js"></script>
+</body>
 </html>

@@ -1,5 +1,9 @@
 package com.example.helpdesk.security;
 
+import com.example.helpdesk.persistence.HelpdeskUserRepository;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -42,7 +46,8 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
             SecurityErrorHandler errors,
-            JwtAuthenticationConverter converter
+            JwtAuthenticationConverter converter,
+            ObjectProvider<HelpdeskUserRepository> repositories
     ) throws Exception {
 
         http
@@ -75,7 +80,7 @@ public class SecurityConfig {
                                 "/swagger-ui.html",
                                 "/v3/api-docs/**",
                                 "/",
-                                "/index.html", "/login.html", "/login.css", "/login.js", "/portal.js", "/requests.js", "/ticket-list.js",
+                                "/index.html", "/login.html", "/login.css", "/login.js", "/portal.js", "/requests.js", "/ticket-list.js", "/employees.js", "/password.js", "/profile.js",
                                 "/style.css",
                                 "/app.js",
                                 "/favicon.ico"
@@ -102,7 +107,17 @@ public class SecurityConfig {
                                 "/api/me"
                         ).hasAnyRole("EMPLOYEE", "ADMIN")
 
-                        .anyRequest().denyAll()
+                        .requestMatchers(
+    HttpMethod.POST,
+    "/api/v1/employees"
+).hasRole("ADMIN")
+
+.requestMatchers(
+    HttpMethod.POST,
+    "/api/v1/auth/change-password"
+).hasAnyRole("EMPLOYEE", "ADMIN")
+
+.anyRequest().denyAll()
                 )
 
                 .exceptionHandling(ex -> ex
@@ -158,6 +173,21 @@ public class SecurityConfig {
                                         )
                         )
                 );
+
+        HelpdeskUserRepository repository = repositories.getIfAvailable();
+
+        if (repository != null) {
+            http.addFilterAfter(
+                    new AccountAccessFilter(repository, errors),
+                    BearerTokenAuthenticationFilter.class
+            );
+        } else if (http.getSharedObject(
+                org.springframework.context.ApplicationContext.class
+        ).getEnvironment().matchesProfiles("prod")) {
+            throw new IllegalStateException(
+                    "Account repository is required in production"
+            );
+        }
 
         return http.build();
     }
