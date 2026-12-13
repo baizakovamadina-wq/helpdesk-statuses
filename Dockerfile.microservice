@@ -1,0 +1,38 @@
+FROM maven:3.9-eclipse-temurin-21 AS build
+
+WORKDIR /build
+
+ARG MODULE
+
+COPY pom.xml .
+COPY helpdesk-domain/pom.xml helpdesk-domain/pom.xml
+COPY helpdesk-app/pom.xml helpdesk-app/pom.xml
+COPY auth-service/pom.xml auth-service/pom.xml
+COPY ticket-service/pom.xml ticket-service/pom.xml
+COPY analytics-service/pom.xml analytics-service/pom.xml
+COPY notification-service/pom.xml notification-service/pom.xml
+COPY api-gateway/pom.xml api-gateway/pom.xml
+
+COPY helpdesk-domain/src helpdesk-domain/src
+COPY helpdesk-app/src helpdesk-app/src
+COPY auth-service/src auth-service/src
+COPY ticket-service/src ticket-service/src
+COPY analytics-service/src analytics-service/src
+COPY notification-service/src notification-service/src
+COPY api-gateway/src api-gateway/src
+
+RUN mvn -B -ntp -pl ${MODULE} -am -DskipTests package
+RUN cp ${MODULE}/target/${MODULE}-1.0-SNAPSHOT.jar /build/app.jar
+
+FROM eclipse-temurin:21-jre
+
+WORKDIR /app
+
+RUN groupadd --gid 10001 appgroup \
+    && useradd --uid 10001 --gid 10001 --no-create-home appuser
+
+COPY --from=build --chown=10001:10001 /build/app.jar /app/app.jar
+
+USER 10001:10001
+
+ENTRYPOINT ["java", "-jar", "/app/app.jar"]

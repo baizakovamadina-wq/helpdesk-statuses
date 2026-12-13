@@ -1,0 +1,39 @@
+spring:
+  application:
+    name: analytics-service
+  datasource:
+    url: ${ANALYTICS_DB_URL:jdbc:postgresql://localhost:5443/analytics_db}
+    username: ${ANALYTICS_DB_USER:analytics_user}
+    password: ${ANALYTICS_DB_PASSWORD}
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+server:
+  port: ${PORT:8093}
+  address: ${SERVER_ADDRESS:127.0.0.1}
+  error:
+    include-stacktrace: never
+    include-message: never
+
+app:
+  internal:
+    secret: ${INTERNAL_SERVICE_SECRET}
+  ticket:
+    base-url: ${TICKET_SERVICE_URL:http://localhost:8092}
+  auth:
+    base-url: ${AUTH_SERVICE_URL:http://localhost:8091}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+
+logging:
+  pattern:
+    level: "%5p correlationId=%X{correlationId:-}"
+
