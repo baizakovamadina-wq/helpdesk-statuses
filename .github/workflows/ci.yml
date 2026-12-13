@@ -1,6 +1,3 @@
-env:
-  CSS_JWT_SECRET: ${{ secrets.CSS_JWT_SECRET }}
-
 name: Helpdesk CI
 
 on:
@@ -19,7 +16,7 @@ jobs:
         image: postgres:16
 
         env:
-          POSTGRES_DB: css
+          POSTGRES_DB: css_test
           POSTGRES_USER: css_user
           POSTGRES_PASSWORD: ci_test_password
 
@@ -27,14 +24,17 @@ jobs:
           - 5432:5432
 
         options: >-
-          --health-cmd "pg_isready -U css_user -d css"
+          --health-cmd "pg_isready -U css_user -d css_test"
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
 
     env:
-      SPRING_PROFILES_ACTIVE: dev
+      SPRING_PROFILES_ACTIVE: dev,test
       CSS_DEV_DB_PASSWORD: ci_test_password
+      CSS_TEST_DB_URL: jdbc:postgresql://localhost:5432/css_test
+      CSS_TEST_DB_USER: css_user
+      CSS_TEST_DB_PASSWORD: ci_test_password
 
     steps:
       - name: Checkout repository
@@ -46,6 +46,10 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
+
+      - name: Generate temporary JWT secret
+        run: |
+          echo "CSS_JWT_SECRET=$(openssl rand -base64 48)" >> "$GITHUB_ENV"
 
       - name: Build and run tests
         run: mvn -B -ntp verify

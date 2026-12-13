@@ -55,6 +55,7 @@
         <button id="homeBtn" class="nav-brand">HelpDesk</button>
         <div class="nav-actions">
             <button id="adminBtn" hidden>Administration</button>
+            <button id="analyticsBtn" hidden>Analytics</button>
             <button id="requestsBtn">My Requests</button>
             <div class="profile-wrapper">
                 <button id="profileBtn">My Account &#9662;</button>
@@ -304,7 +305,73 @@
     <div id="adminDetails" class="ticket-details" hidden></div>
 </section>
 
-        <section id="requestView" hidden>
+        <section id="analyticsView" hidden>
+
+    <h2>Analytics Dashboard</h2>
+
+    <p class="page-description">
+        Monitor IT support activity and performance.
+    </p>
+
+    <div class="ticket-toolbar">
+        <button id="analyticsRefresh">Refresh dashboard</button>
+    </div>
+
+    <div id="analyticsMessage" role="status"></div>
+
+    <h3>Current ticket overview</h3>
+    <div id="analyticsSummary" class="ticket-stats"></div>
+
+    <h3>Today's activity</h3>
+    <div id="analyticsToday" class="analytics-grid"></div>
+
+    <h3>Ticket activity</h3>
+
+    <div class="ticket-toolbar">
+        <select id="analyticsPeriod" aria-label="Activity period">
+            <option value="7">Last 7 days</option>
+            <option value="30">Last 30 days</option>
+            <option value="90">Last 90 days</option>
+        </select>
+    </div>
+
+    <div class="analytics-panel">
+        <div class="analytics-legend">
+            <span class="legend-created">Created</span>
+            <span class="legend-resolved">Resolved</span>
+        </div>
+
+        <div id="analyticsPeriodTotals"></div>
+        <div id="analyticsChart"></div>
+    </div>
+
+    <h3>Service performance</h3>
+
+    <div id="analyticsPerformance"
+         class="analytics-grid"></div>
+
+    <p class="employee-note">
+        Average times include only tickets with recorded timestamps.
+        Daily statistics use Almaty time.
+    </p>
+
+    <div class="analytics-grid">
+
+        <div class="analytics-panel">
+            <h3>Tickets by priority</h3>
+            <div id="analyticsPriorities"></div>
+        </div>
+
+        <div class="analytics-panel">
+            <h3>Tickets by category</h3>
+            <div id="analyticsCategories"></div>
+        </div>
+
+    </div>
+
+</section>
+
+<section id="requestView" hidden>
             <h2 id="requestTitle"></h2>
             <p class="request-intro">
     Complete the form below to submit a request to IT Support.
@@ -409,5 +476,6 @@
 </div>
 <script src="password.js"></script>
 <script src="profile.js"></script>
+<script src="analytics.js"></script>
 </body>
 </html>

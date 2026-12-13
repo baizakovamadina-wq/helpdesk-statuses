@@ -12,6 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 @SpringBootTest(classes = Application.class)
+@org.springframework.test.context.ActiveProfiles({"dev", "test"})
 class TicketServiceTest {
 
     @Autowired

@@ -80,7 +80,7 @@ public class SecurityConfig {
                                 "/swagger-ui.html",
                                 "/v3/api-docs/**",
                                 "/",
-                                "/index.html", "/login.html", "/login.css", "/login.js", "/portal.js", "/requests.js", "/ticket-list.js", "/employees.js", "/password.js", "/profile.js",
+                                "/index.html", "/login.html", "/login.css", "/login.js", "/portal.js", "/requests.js", "/ticket-list.js", "/employees.js", "/password.js", "/profile.js", "/analytics.js",
                                 "/style.css",
                                 "/app.js",
                                 "/favicon.ico"
@@ -116,6 +116,11 @@ public class SecurityConfig {
     HttpMethod.POST,
     "/api/v1/auth/change-password"
 ).hasAnyRole("EMPLOYEE", "ADMIN")
+
+.requestMatchers(
+    HttpMethod.GET,
+    "/api/v1/analytics/**"
+).hasRole("ADMIN")
 
 .anyRequest().denyAll()
                 )

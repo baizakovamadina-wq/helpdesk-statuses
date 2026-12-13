@@ -17,6 +17,7 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest(classes = Application.class)
+@org.springframework.test.context.ActiveProfiles({"dev", "test"})
 class TicketJdbcTest {
 
     @Autowired

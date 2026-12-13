@@ -100,6 +100,7 @@ public class TicketService {
         );
 
         ticket.setStatus(newStatus.name());
+        ticket.setStartedAt(java.time.OffsetDateTime.now());
 
         tickets.flush();
 
@@ -259,6 +260,7 @@ public class TicketService {
         TicketStatus next = move(current, TicketStatus.RESOLVED);
 
         ticket.setStatus(next.name());
+        ticket.setResolvedAt(java.time.OffsetDateTime.now());
         tickets.flush();
 
         return toResponse(ticket);

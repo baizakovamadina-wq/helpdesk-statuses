@@ -13,7 +13,7 @@ import java.time.Duration;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @SpringBootTest(classes = Application.class)
-@ActiveProfiles("dev")
+@ActiveProfiles({"dev", "test"})
 class DownstreamPropertiesTest {
 
     @Autowired

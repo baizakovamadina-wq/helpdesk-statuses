@@ -40,7 +40,7 @@
 
     function showView(id) {
         ["homeView", "profileView", "requestsView",
-         "adminView", "requestView"].forEach(view => {
+         "adminView", "analyticsView", "requestView"].forEach(view => {
             $(view).hidden = view !== id;
         });
         $("profileMenu").hidden = true;
@@ -133,6 +133,7 @@
             .replaceAll("ROLE_", "");
 
         $("adminBtn").hidden = !roles.includes("ROLE_ADMIN");
+        $("analyticsBtn").hidden = !roles.includes("ROLE_ADMIN");
 
         renderCategories();
         renderServices();
@@ -151,6 +152,12 @@
         }
     };
 
+    $("analyticsBtn").onclick = () => {
+        if (window.helpdeskSession?.user?.authorities
+            ?.includes("ROLE_ADMIN")) {
+            showView("analyticsView");
+        }
+    };
     $("profileBtn").onclick = () => {
         $("profileMenu").hidden = !$("profileMenu").hidden;
     };
