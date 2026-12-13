@@ -3,302 +3,479 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Helpdesk | Support Center</title>
-    <link rel="stylesheet" href="/style.css">
-    <script src="/app.js" defer></script>
+    <title>HelpDesk | Sign in</title>
+    <link rel="stylesheet" href="login.css">
 </head>
-
 <body>
+<header class="header">
+    <div class="brand">HelpDesk</div>
+    <span>Corporate IT Service Desk</span>
+</header>
 
-<header class="hero">
+<main class="login-container">
+    <section class="login-card">
+        <div class="logo">HD</div>
+        <h1>Welcome to HelpDesk</h1>
+        <p class="subtitle">Sign in with your corporate account</p>
 
-    <nav class="navbar">
-        <a class="brand" href="/">
-            <span class="logo">🎧</span>
-            Helpdesk
-        </a>
+        <form id="loginForm">
+            <label for="email">Corporate email</label>
+            <input id="email" type="email"
+                   placeholder="name@company.com"
+                   autocomplete="username" required>
 
+            <label for="password">Password</label>
+            <div class="password-field">
+                <input id="password" type="password"
+                       placeholder="Enter your password"
+                       autocomplete="current-password" required>
+                <button id="togglePassword" type="button">Show</button>
+            </div>
+
+            <div id="errorMessage" role="alert" hidden></div>
+
+            <button id="submitButton" class="login-button" type="submit">
+                Log in
+            </button>
+        </form>
+
+        <div class="notice">
+            Your corporate account is provided by the IT department.
+            If you cannot access your account, please contact IT Support.
+        </div>
+
+        <p class="security-note">Authorized employees only</p>
+    </section>
+</main>
+
+<footer>HelpDesk | Corporate IT Service Management</footer>
+<script src="login.js"></script>
+<section id="portal" hidden>
+    <nav class="portal-nav">
+        <button id="homeBtn" class="nav-brand">HelpDesk</button>
         <div class="nav-actions">
-            <button class="requests-btn" data-panel="managePanel">
-                My requests
-            </button>
-
-            <button class="profile-btn" data-panel="loginPanel"
-                    aria-label="Your profile">
-                👤
-            </button>
+            <button id="adminBtn" hidden>Administration</button>
+            <button id="analyticsBtn" hidden>Analytics</button>
+            <button id="requestsBtn">My Requests</button>
+            <div class="profile-wrapper">
+                <button id="profileBtn">My Account &#9662;</button>
+                <div id="profileMenu" class="profile-menu" hidden>
+                    <button id="viewProfileBtn">Profile</button>
+                    <button id="portalLogoutBtn">Log out</button>
+                </div>
+            </div>
         </div>
     </nav>
 
-    <div class="hero-content">
+    <main class="portal-content">
+        <section id="homeView">
+            <div class="portal-heading">
+                <h1>IT Support</h1>
+                <p>Welcome! How can we help you?</p>
+                <input id="serviceSearch"
+                       placeholder="Search for a service or request...">
+            </div>
 
-        <h1>Welcome to the Support Center</h1>
+            <div class="service-layout">
+                <aside id="categories"></aside>
+                <section id="services"></section>
+            </div>
+        </section>
 
-        <label for="searchInput">
-            What can we help you with?
-        </label>
+        <section id="profileView" hidden>
 
-        <div class="search-box">
-            <input id="searchInput"
-                   placeholder="Search by ticket ID">
+    <h1>Profile</h1>
 
-            <button id="searchBtn" aria-label="Search">
-                🔍
-            </button>
+    <div class="profile-card">
+
+        <div class="profile-header">
+            <div id="profileAvatar" class="profile-avatar">U</div>
+            <div>
+                <h2 id="profileFullName">User</h2>
+                <span id="profileHeaderEmail"></span>
+            </div>
         </div>
 
-    </div>
+        <h3>Personal information</h3>
 
-</header>
+        <div class="profile-fields">
 
-<section class="announcement">
-    <div class="announcement-content">
-        <h3>Please select the appropriate service</h3>
+            <div>
+                <label>First name</label>
+                <p id="profileFirstName">-</p>
+            </div>
 
-        <p>
-            Before creating a request, make sure you select
-            the service that matches your problem.
+            <div>
+                <label>Last name</label>
+                <p id="profileLastName">-</p>
+            </div>
+
+            <div>
+                <label>Email address</label>
+                <p id="profileEmail">-</p>
+            </div>
+
+            <div>
+                <label>Account role</label>
+                <p id="profileRole">-</p>
+            </div>
+
+            <div>
+                <label>Account status</label>
+                <p class="profile-active">Active</p>
+            </div>
+
+        </div>
+
+        <hr>
+
+        <h3>Security</h3>
+
+        <p>Manage your account password.</p>
+
+        <button type="button" id="profileChangePassword"
+                class="admin-action-btn" hidden>
+            Change password
+        </button>
+
+        <p id="profilePasswordUnavailable"
+           class="employee-note" hidden>
+            Password management is unavailable for demo accounts.
         </p>
+
     </div>
 </section>
 
-<main class="container">
+        <section id="requestsView" hidden>
+    <h2>My Requests</h2>
+    <p class="page-description">View and track your submitted requests.</p>
 
-    <div class="section-heading">
-        <h2>All services</h2>
-        <span class="portal-label">Support portal</span>
+    <div class="ticket-stats" id="requestsStats"></div>
+
+    <div class="ticket-toolbar">
+        <input id="requestsSearch"
+               placeholder="Search requests...">
+
+        <select id="requestsStatus">
+            <option value="">All statuses</option>
+            <option value="OPEN">Open</option>
+            <option value="IN_PROGRESS">In progress</option>
+            <option value="RESOLVED">Resolved</option>
+        </select>
+
+        <select id="requestsPriority">
+            <option value="">All priorities</option>
+            <option value="LOW">Low</option>
+            <option value="MEDIUM">Medium</option>
+            <option value="HIGH">High</option>
+            <option value="CRITICAL">Critical</option>
+        </select>
+
+        <button id="requestsRefresh">Refresh</button>
     </div>
 
-    <div class="services">
+    <div id="requestsMessage"></div>
 
-        <button class="service-card" data-panel="createPanel">
-            <span class="service-icon technical">⚙</span>
+    <div class="ticket-table-wrapper">
+        <table class="ticket-table">
+            <thead>
+                <tr>
+                    <th>Request</th>
+                    <th>Employee</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Created</th>
+                </tr>
+            </thead>
+            <tbody id="requestsRows"></tbody>
+        </table>
+    </div>
 
-            <div>
-                <h3>Technical support</h3>
-                <p>Create a new support request or report an issue.</p>
-            </div>
-        </button>
+    <div id="requestsDetails" class="ticket-details" hidden></div>
+</section>
 
-        <button class="service-card" data-panel="managePanel">
-            <span class="service-icon requests">▤</span>
+        <section id="adminView" hidden>
+<div class="employee-management">
+    <button type="button" id="openEmployeeForm" class="admin-action-btn">
+        + Create employee
+    </button>
 
-            <div>
-                <h3>My requests</h3>
-                <p>Find an existing ticket and check its status.</p>
-            </div>
-        </button>
+    <div id="employeeFormPanel" class="employee-form-panel" hidden>
+        <h2>Create employee</h2>
+        <p>Create a HelpDesk account for a new employee.</p>
 
-        <button class="service-card" data-panel="managePanel">
-            <span class="service-icon management">🛡</span>
+        <form id="employeeForm">
+            <label for="employeeFirstName">First name *</label>
+            <input id="employeeFirstName" maxlength="100" required>
 
-            <div>
-                <h3>Ticket management</h3>
-                <p>Manage ticket status with Admin permissions.</p>
-            </div>
-        </button>
+            <label for="employeeLastName">Last name *</label>
+            <input id="employeeLastName" maxlength="100" required>
+
+            <label for="employeeCorporateEmail">Corporate email *</label>
+            <input id="employeeCorporateEmail" type="email"
+                   maxlength="255" required>
+
+            <label>Role</label>
+            <input value="Employee" readonly>
+
+            <p class="employee-note">
+                A temporary password will be generated automatically.
+                The employee must change it on first login.
+            </p>
+
+            <button type="submit" id="createEmployeeBtn"
+                    class="admin-action-btn">
+                Create employee
+            </button>
+
+            <button type="button" id="cancelEmployeeBtn">
+                Cancel
+            </button>
+        </form>
+
+        <div id="employeeResult" role="status" hidden></div>
+
+        <div id="employeeCredentials" hidden>
+            <h3>Account created successfully</h3>
+
+            <label>Email</label>
+            <input id="createdEmployeeEmail" readonly>
+
+            <label>Temporary password</label>
+            <input id="createdEmployeePassword" readonly>
+
+            <button type="button" id="copyEmployeePassword">
+                Copy password
+            </button>
+
+            <p class="employee-note">
+                Save this password now. It will not be displayed again.
+            </p>
+
+            <button type="button" id="closeEmployeeCredentials">
+                Done
+            </button>
+        </div>
+    </div>
+</div>
+    <h2>Administration</h2>
+    <p class="page-description">Manage all employee requests.</p>
+
+    <div class="ticket-stats" id="adminStats"></div>
+
+    <div class="ticket-toolbar">
+        <input id="adminSearch"
+               placeholder="Search requests...">
+
+        <select id="adminStatus">
+            <option value="">All statuses</option>
+            <option value="OPEN">Open</option>
+            <option value="IN_PROGRESS">In progress</option>
+            <option value="RESOLVED">Resolved</option>
+        </select>
+
+        <select id="adminPriority">
+            <option value="">All priorities</option>
+            <option value="LOW">Low</option>
+            <option value="MEDIUM">Medium</option>
+            <option value="HIGH">High</option>
+            <option value="CRITICAL">Critical</option>
+        </select>
+
+        <button id="adminRefresh">Refresh</button>
+    </div>
+
+    <div id="adminMessage"></div>
+
+    <div class="ticket-table-wrapper">
+        <table class="ticket-table">
+            <thead>
+                <tr>
+                    <th>Request</th>
+                    <th>Employee</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Created</th>
+                </tr>
+            </thead>
+            <tbody id="adminRows"></tbody>
+        </table>
+    </div>
+
+    <div id="adminDetails" class="ticket-details" hidden></div>
+</section>
+
+        <section id="analyticsView" hidden>
+
+    <h2>Analytics Dashboard</h2>
+
+    <p class="page-description">
+        Monitor IT support activity and performance.
+    </p>
+
+    <div class="ticket-toolbar">
+        <button id="analyticsRefresh">Refresh dashboard</button>
+    </div>
+
+    <div id="analyticsMessage" role="status"></div>
+
+    <h3>Current ticket overview</h3>
+    <div id="analyticsSummary" class="ticket-stats"></div>
+
+    <h3>Today's activity</h3>
+    <div id="analyticsToday" class="analytics-grid"></div>
+
+    <h3>Ticket activity</h3>
+
+    <div class="ticket-toolbar">
+        <select id="analyticsPeriod" aria-label="Activity period">
+            <option value="7">Last 7 days</option>
+            <option value="30">Last 30 days</option>
+            <option value="90">Last 90 days</option>
+        </select>
+    </div>
+
+    <div class="analytics-panel">
+        <div class="analytics-legend">
+            <span class="legend-created">Created</span>
+            <span class="legend-resolved">Resolved</span>
+        </div>
+
+        <div id="analyticsPeriodTotals"></div>
+        <div id="analyticsChart"></div>
+    </div>
+
+    <h3>Service performance</h3>
+
+    <div id="analyticsPerformance"
+         class="analytics-grid"></div>
+
+    <p class="employee-note">
+        Average times include only tickets with recorded timestamps.
+        Daily statistics use Almaty time.
+    </p>
+
+    <div class="analytics-grid">
+
+        <div class="analytics-panel">
+            <h3>Tickets by priority</h3>
+            <div id="analyticsPriorities"></div>
+        </div>
+
+        <div class="analytics-panel">
+            <h3>Tickets by category</h3>
+            <div id="analyticsCategories"></div>
+        </div>
 
     </div>
 
-    <section class="account-bar">
+</section>
 
-        <div class="account-info">
-            <span class="account-avatar">👤</span>
+<section id="requestView" hidden>
+            <h2 id="requestTitle"></h2>
+            <p class="request-intro">
+    Complete the form below to submit a request to IT Support.
+</p>
 
-            <div>
-                <h3 id="currentUser">Guest</h3>
-                <p id="connectionStatus">Not authenticated</p>
-            </div>
-        </div>
+<form id="requestForm" class="request-form">
 
-        <div class="account-details">
-            <span>
-                Role: <strong id="currentRole">None</strong>
-            </span>
+    <label>Raise this request on behalf of</label>
+    <input id="requestEmployee" readonly>
 
-            <span>
-                Session: <strong id="expiry">--</strong>
-            </span>
-        </div>
+    <label for="requestCategory">Category</label>
+<input id="requestCategory" readonly>
 
-        <div class="actions">
-            <button data-panel="loginPanel">Sign in</button>
-            <button id="logoutBtn" class="secondary">Logout</button>
-        </div>
+<label>Request type</label>
+    <input id="requestType" readonly>
 
-    </section>
+    <label for="requestSummary">Summary *</label>
+    <input id="requestSummary"
+           maxlength="120"
+           placeholder="Enter a short title for your request"
+           required>
 
-    <section id="loginPanel" class="panel" hidden>
+    <label for="requestDescription">Description *</label>
+<textarea id="requestDescription"
+          rows="6"
+          maxlength="4000"
+          placeholder="Describe your request in detail"
+          required></textarea>
 
-        <div class="panel-heading">
-            <h2>Sign in to Helpdesk</h2>
-            <button class="close-btn" data-close="loginPanel">×</button>
-        </div>
+<label for="requestPriority">Priority *</label>
+<select id="requestPriority" required>
+    <option value="LOW">Low</option>
+    <option value="MEDIUM" selected>Medium</option>
+    <option value="HIGH">High</option>
+    <option value="CRITICAL">Critical</option>
+</select>
 
-        <p>Enter your account credentials to access the portal.</p>
+<p class="required-note">* Required fields</p>
 
-        <label for="username">Username</label>
-        <input id="username"
-               autocomplete="username"
-               placeholder="Enter your username">
+    <div id="requestResult" hidden></div>
 
-        <label for="password">Password</label>
-        <input id="password"
-               type="password"
-               autocomplete="current-password"
-               placeholder="Enter your password">
+    <div class="form-actions">
+        <button id="submitRequestBtn" type="submit">
+            Submit request
+        </button>
+        <button id="backBtn" type="button">
+            Cancel
+        </button>
+    </div>
 
-        <div class="actions">
-            <button id="loginBtn">Sign in</button>
-            <button id="meBtn" class="secondary">
-                Check identity
-            </button>
-        </div>
+</form>
+            
+        </section>
+    </main>
+</section>
+<script src="portal.js"></script>
+<script src="requests.js"></script><script src="ticket-list.js"></script><script src="employees.js"></script>
+<div id="passwordOverlay" class="password-overlay" hidden>
+    <div class="password-card">
+        <h2 id="passwordHeading">Change password</h2>
 
-        <div class="demo-accounts">
-
-            <h3>Development accounts</h3>
-
-            <div class="demo-grid">
-                <div>
-                    <strong>Employee</strong>
-                    <p>Username: employee</p>
-                    <p>Password: employee123</p>
-                </div>
-
-                <div>
-                    <strong>Admin</strong>
-                    <p>Username: admin</p>
-                    <p>Password: admin123</p>
-                </div>
-            </div>
-
-        </div>
-
-    </section>
-
-    <section id="createPanel" class="panel" hidden>
-
-        <div class="panel-heading">
-            <h2>Technical support</h2>
-            <button class="close-btn" data-close="createPanel">×</button>
-        </div>
-
-        <p>Create a request for our technical support team.</p>
-
-        <label for="businessKey">Business key *</label>
-
-        <input id="businessKey"
-               placeholder="Example: LAB5-001">
-
-        <label for="ticketTitle">Summary *</label>
-
-        <input id="ticketTitle"
-               maxlength="120"
-               placeholder="Briefly describe your problem">
-
-        <button id="createBtn">Submit request</button>
-
-    </section>
-
-    <section id="managePanel" class="panel" hidden>
-
-        <div class="panel-heading">
-            <h2>Request details</h2>
-            <button class="close-btn" data-close="managePanel">×</button>
-        </div>
-
-        <label for="ticketId">Request ID</label>
-
-        <input id="ticketId"
-               placeholder="Enter ticket UUID">
-
-        <div class="actions">
-            <button id="findBtn">Find request</button>
-            <button id="startBtn" class="secondary">
-                Start progress
-            </button>
-        </div>
-
-        <div class="ticket-details">
-
-            <div>
-                <span>Business key</span>
-                <strong id="displayKey">--</strong>
-            </div>
-
-            <div>
-                <span>Summary</span>
-                <strong id="displayTitle">--</strong>
-            </div>
-
-            <div>
-                <span>Status</span>
-                <strong id="displayStatus">--</strong>
-            </div>
-
-        </div>
-
-        <p class="hint">
-            Only users with the ADMIN role can start progress.
+        <p id="passwordInstruction">
+            Please change your temporary password.
         </p>
 
-    </section>
+        <form id="changePasswordForm">
 
-    <section class="permissions">
+            <label for="currentPassword">Current password *</label>
+            <input id="currentPassword" type="password"
+                   autocomplete="current-password" required>
 
-        <h2>Role permissions</h2>
+            <label for="newPassword">New password *</label>
+            <input id="newPassword" type="password"
+                   autocomplete="new-password"
+                   minlength="12" maxlength="72" required>
 
-        <table>
-            <thead>
-            <tr>
-                <th>Permission</th>
-                <th>Employee</th>
-                <th>Admin</th>
-            </tr>
-            </thead>
+            <label for="confirmPassword">Confirm new password *</label>
+            <input id="confirmPassword" type="password"
+                   autocomplete="new-password" required>
 
-            <tbody>
-            <tr>
-                <td>Create request</td>
-                <td class="allowed">Allowed</td>
-                <td class="allowed">Allowed</td>
-            </tr>
+            <p class="employee-note">
+                Your new password must contain at least 12 characters.
+            </p>
 
-            <tr>
-                <td>View request</td>
-                <td class="allowed">Allowed</td>
-                <td class="allowed">Allowed</td>
-            </tr>
+            <div id="passwordError" role="alert" hidden></div>
 
-            <tr>
-                <td>Start progress</td>
-                <td class="forbidden">Forbidden</td>
-                <td class="allowed">Allowed</td>
-            </tr>
-            </tbody>
-        </table>
+            <button type="submit" id="savePasswordBtn"
+                    class="admin-action-btn">
+                Change password
+            </button>
 
-    </section>
+            <button type="button" id="cancelPasswordBtn">
+                Cancel
+            </button>
 
-    <details class="api-panel" open>
+            <button type="button" id="passwordLogoutBtn">
+                Log out
+            </button>
 
-        <summary>API Response — Security Demonstration</summary>
-
-        <div id="responseStatus">
-            Waiting for request...
-        </div>
-
-        <pre id="responseBody">No response yet.</pre>
-
-    </details>
-
-</main>
-
-<footer>
-    <p>Helpdesk Service Management</p>
-    <p>CSS-3008 · Spring Boot · PostgreSQL · JWT Security</p>
-</footer>
-
+        </form>
+    </div>
+</div>
+<script src="password.js"></script>
+<script src="profile.js"></script>
+<script src="analytics.js"></script>
 </body>
 </html>
