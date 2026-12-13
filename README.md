@@ -1,4 +1,4 @@
-## Lab 4 — REST API and Configuration
+﻿## Lab 4 вЂ” REST API and Configuration
 
 In this lab, I added a REST API to the existing Helpdesk Ticket System using Spring Boot.
 
@@ -22,13 +22,13 @@ In this lab, I added a REST API to the existing Helpdesk Ticket System using Spr
 
 ### HTTP response codes
 
-- 201 — Ticket created
-- 200 — Ticket found
-- 400 — Invalid request
-- 404 — Ticket not found
-- 409 — Duplicate business key
-- 415 — Unsupported content type
-- 500 — Internal server error
+- 201 вЂ” Ticket created
+- 200 вЂ” Ticket found
+- 400 вЂ” Invalid request
+- 404 вЂ” Ticket not found
+- 409 вЂ” Duplicate business key
+- 415 вЂ” Unsupported content type
+- 500 вЂ” Internal server error
 
 All API errors contain a code, message and correlation ID.
 
@@ -57,7 +57,7 @@ To verify the project, run:
 
 `mvn -q verify`---
 
-## Lab 5 — Authentication and Authorization
+## Lab 5 вЂ” Authentication and Authorization
 
 ### Project Description
 
@@ -137,11 +137,11 @@ using @PreAuthorize.
 The application returns consistent JSON errors
 with code, message and correlationId.
 
-- 400 — Validation error
-- 401 — Missing, invalid or expired token
-- 403 — Insufficient permissions
-- 404 — Ticket not found
-- 409 — Duplicate ticket or invalid status transition
+- 400 вЂ” Validation error
+- 401 вЂ” Missing, invalid or expired token
+- 403 вЂ” Insufficient permissions
+- 404 вЂ” Ticket not found
+- 409 вЂ” Duplicate ticket or invalid status transition
 
 ### Web Interface
 
@@ -286,10 +286,100 @@ Verification command:
 
     mvn -B -ntp verify
 
-CI does not deploy the application.
+CI verifies the application before deployment.
 
 GitHub Actions:
 https://github.com/baizakovamadina-wq/helpdesk-statuses/actions
 
 
 Successful CI verification: https://github.com/baizakovamadina-wq/helpdesk-statuses/actions/runs/47511434943/job/145647363787
+
+# Final Project - Corporate HelpDesk
+
+## Product
+Corporate IT Service Desk for employee requests and technical incidents.
+
+Core business entity: Ticket.
+
+## Production
+Website: https://helpdesk-statuses.onrender.com/
+Health: https://helpdesk-statuses.onrender.com/actuator/health
+
+## Status Transitions
+
+| From | To | Result |
+|---|---|---|
+| OPEN | IN_PROGRESS | Allowed |
+| IN_PROGRESS | RESOLVED | Allowed |
+| OPEN | RESOLVED | Forbidden |
+| RESOLVED | IN_PROGRESS | Forbidden |
+
+Forbidden transitions prevent inconsistent ticket states.
+
+## Final Architecture
+
+| Module | Responsibility |
+|---|---|
+| helpdesk-domain | Business rules |
+| helpdesk-app | Modular monolith |
+| api-gateway | Frontend and API routing |
+| auth-service | Authentication and employees |
+| ticket-service | Ticket management |
+| analytics-service | Reporting |
+| notification-service | Notification records |
+
+Each business microservice owns an independent PostgreSQL database.
+
+Services communicate through REST API requests.
+
+## Final Features
+
+- Corporate web portal
+- JWT authentication and role-based authorization
+- Employee account management
+- Temporary passwords and password changes
+- Ticket ownership verification
+- Complete ticket lifecycle
+- Administrator analytics
+- Four independent microservices
+- API Gateway
+- Four PostgreSQL databases
+- Docker Compose
+- GitHub Actions CI/CD
+- Public Render deployment
+
+## Local Microservices
+
+Configure the local .env file and required database volumes.
+
+Start: docker compose up -d --build
+
+Check: docker compose ps
+
+Website: http://localhost:8090/
+
+Stop: docker compose down
+
+## Deployment
+
+Render hosts the modular monolith with PostgreSQL.
+The complete microservices architecture runs locally.
+
+Production secrets are supplied through environment variables.
+
+GitHub Actions runs Maven verification before triggering Render deployment through a repository secret.
+
+## Limitations
+
+- Analytics synchronization is eventually consistent.
+- Notifications are recorded, not delivered by email.
+- Notification delivery has no retry or outbox.
+- Public deployment uses the modular monolith.
+
+## Author
+
+Madina Baizakova
+CSS-3008 Corporate Development
+Final Semester Project, December 2026
+
+
