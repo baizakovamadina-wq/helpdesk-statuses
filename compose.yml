@@ -1,0 +1,186 @@
+name: helpdesk-microservices
+
+services:
+
+  auth-db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: auth_db
+      POSTGRES_USER: auth_user
+      POSTGRES_PASSWORD: "${AUTH_DB_PASSWORD}"
+    volumes:
+      - auth-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U auth_user -d auth_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  ticket-db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: ticket_db
+      POSTGRES_USER: ticket_user
+      POSTGRES_PASSWORD: "${TICKET_DB_PASSWORD}"
+    volumes:
+      - ticket-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ticket_user -d ticket_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  analytics-db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: analytics_db
+      POSTGRES_USER: analytics_user
+      POSTGRES_PASSWORD: "${ANALYTICS_DB_PASSWORD}"
+    volumes:
+      - analytics-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U analytics_user -d analytics_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  notification-db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: notification_db
+      POSTGRES_USER: notification_user
+      POSTGRES_PASSWORD: "${NOTIFICATION_DB_PASSWORD}"
+    volumes:
+      - notification-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U notification_user -d notification_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  auth-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.microservice
+      args:
+        MODULE: auth-service
+    environment:
+      PORT: "8091"
+      SERVER_ADDRESS: "0.0.0.0"
+      SPRING_PROFILES_ACTIVE: dev
+      AUTH_DB_URL: jdbc:postgresql://auth-db:5432/auth_db
+      AUTH_DB_USER: auth_user
+      AUTH_DB_PASSWORD: "${AUTH_DB_PASSWORD}"
+      INTERNAL_SERVICE_SECRET: "${INTERNAL_SERVICE_SECRET}"
+      CSS_JWT_SECRET: "${CSS_JWT_SECRET}"
+      AUTH_SERVICE_URL: http://auth-service:8091
+      TICKET_SERVICE_URL: http://ticket-service:8092
+      NOTIFICATION_SERVICE_URL: http://notification-service:8094
+    depends_on:
+      auth-db:
+        condition: service_healthy
+
+  ticket-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.microservice
+      args:
+        MODULE: ticket-service
+    environment:
+      PORT: "8092"
+      SERVER_ADDRESS: "0.0.0.0"
+      SPRING_PROFILES_ACTIVE: dev
+      TICKET_DB_URL: jdbc:postgresql://ticket-db:5432/ticket_db
+      TICKET_DB_USER: ticket_user
+      TICKET_DB_PASSWORD: "${TICKET_DB_PASSWORD}"
+      INTERNAL_SERVICE_SECRET: "${INTERNAL_SERVICE_SECRET}"
+      CSS_JWT_SECRET: "${CSS_JWT_SECRET}"
+      AUTH_SERVICE_URL: http://auth-service:8091
+      TICKET_SERVICE_URL: http://ticket-service:8092
+      NOTIFICATION_SERVICE_URL: http://notification-service:8094
+    depends_on:
+      ticket-db:
+        condition: service_healthy
+
+  analytics-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.microservice
+      args:
+        MODULE: analytics-service
+    environment:
+      PORT: "8093"
+      SERVER_ADDRESS: "0.0.0.0"
+      SPRING_PROFILES_ACTIVE: dev
+      ANALYTICS_DB_URL: jdbc:postgresql://analytics-db:5432/analytics_db
+      ANALYTICS_DB_USER: analytics_user
+      ANALYTICS_DB_PASSWORD: "${ANALYTICS_DB_PASSWORD}"
+      INTERNAL_SERVICE_SECRET: "${INTERNAL_SERVICE_SECRET}"
+      CSS_JWT_SECRET: "${CSS_JWT_SECRET}"
+      AUTH_SERVICE_URL: http://auth-service:8091
+      TICKET_SERVICE_URL: http://ticket-service:8092
+      NOTIFICATION_SERVICE_URL: http://notification-service:8094
+    depends_on:
+      analytics-db:
+        condition: service_healthy
+
+  notification-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.microservice
+      args:
+        MODULE: notification-service
+    environment:
+      PORT: "8094"
+      SERVER_ADDRESS: "0.0.0.0"
+      SPRING_PROFILES_ACTIVE: dev
+      NOTIFICATION_DB_URL: jdbc:postgresql://notification-db:5432/notification_db
+      NOTIFICATION_DB_USER: notification_user
+      NOTIFICATION_DB_PASSWORD: "${NOTIFICATION_DB_PASSWORD}"
+      INTERNAL_SERVICE_SECRET: "${INTERNAL_SERVICE_SECRET}"
+      CSS_JWT_SECRET: "${CSS_JWT_SECRET}"
+      AUTH_SERVICE_URL: http://auth-service:8091
+      TICKET_SERVICE_URL: http://ticket-service:8092
+      NOTIFICATION_SERVICE_URL: http://notification-service:8094
+    depends_on:
+      notification-db:
+        condition: service_healthy
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile.microservice
+      args:
+        MODULE: api-gateway
+    environment:
+      PORT: "8090"
+      SERVER_ADDRESS: "0.0.0.0"
+      AUTH_SERVICE_URL: http://auth-service:8091
+      TICKET_SERVICE_URL: http://ticket-service:8092
+      ANALYTICS_SERVICE_URL: http://analytics-service:8093
+    ports:
+      - "127.0.0.1:8090:8090"
+    depends_on:
+      - auth-service
+      - ticket-service
+      - analytics-service
+      - notification-service
+
+volumes:
+
+  auth-data:
+    external: true
+    name: "${AUTH_DB_VOLUME}"
+
+  ticket-data:
+    external: true
+    name: "${TICKET_DB_VOLUME}"
+
+  analytics-data:
+    external: true
+    name: "${ANALYTICS_DB_VOLUME}"
+
+  notification-data:
+    external: true
+    name: "${NOTIFICATION_DB_VOLUME}"
+

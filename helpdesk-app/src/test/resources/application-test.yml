@@ -1,0 +1,12 @@
+spring:
+  datasource:
+    url: ${CSS_TEST_DB_URL:jdbc:postgresql://localhost:5437/css_test}
+    username: ${CSS_TEST_DB_USER:css_user}
+    password: ${CSS_TEST_DB_PASSWORD}
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+
+  flyway:
+    enabled: true

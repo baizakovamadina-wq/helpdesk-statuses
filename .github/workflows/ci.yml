@@ -1,0 +1,70 @@
+﻿name: Helpdesk CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+
+        env:
+          POSTGRES_DB: css_test
+          POSTGRES_USER: css_user
+          POSTGRES_PASSWORD: ci_test_password
+
+        ports:
+          - 5432:5432
+
+        options: >-
+          --health-cmd "pg_isready -U css_user -d css_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      SPRING_PROFILES_ACTIVE: dev,test
+      CSS_DEV_DB_PASSWORD: ci_test_password
+      CSS_TEST_DB_URL: jdbc:postgresql://localhost:5432/css_test
+      CSS_TEST_DB_USER: css_user
+      CSS_TEST_DB_PASSWORD: ci_test_password
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Generate temporary JWT secret
+        run: |
+          echo "CSS_JWT_SECRET=$(openssl rand -base64 48)" >> "$GITHUB_ENV"
+
+      - name: Build and run tests
+        run: mvn -B -ntp verify
+
+  deploy:
+    name: Deploy to Render
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/final-microservices'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Trigger Render deployment
+        env:
+          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: |
+          test -n "$RENDER_DEPLOY_HOOK"
+          curl --fail --silent --show-error --request POST "$RENDER_DEPLOY_HOOK"
+

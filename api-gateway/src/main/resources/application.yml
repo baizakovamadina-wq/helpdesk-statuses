@@ -1,0 +1,21 @@
+spring:
+  application:
+    name: api-gateway
+
+server:
+  port: ${PORT:8090}
+  address: ${SERVER_ADDRESS:127.0.0.1}
+  error:
+    include-stacktrace: never
+    include-message: never
+
+app:
+  auth-url: ${AUTH_SERVICE_URL:http://localhost:8091}
+  ticket-url: ${TICKET_SERVICE_URL:http://localhost:8092}
+  analytics-url: ${ANALYTICS_SERVICE_URL:http://localhost:8093}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
