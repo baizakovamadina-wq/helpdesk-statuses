@@ -57,7 +57,7 @@ jobs:
   deploy:
     name: Deploy to Render
     needs: verify
-    if: github.event_name == 'push' && github.ref == 'refs/heads/final-microservices'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
 
     steps:
